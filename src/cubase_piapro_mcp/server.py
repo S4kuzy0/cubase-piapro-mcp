@@ -11,6 +11,7 @@ from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict
 
 from . import __version__, projects, storage, live_midi, windows, cubase, project_templates, singers, routing, expressions, piapro_evec, expression_ranges, note_selection, host_controls, plugin_catalog, plugin_loading, interfaces
+from . import audio_templates
 
 mcp = MCPServer(
     "cubase-piapro",
@@ -22,6 +23,7 @@ mcp = MCPServer(
         "Live mixer controls apply only to the selected Cubase channel. "
         "List live tracks to obtain real host IDs and the current revision before track operations. "
         "Create projects from local standalone templates; never close an existing project implicitly. "
+        "For supported audio templates, inspect the CPR and WAVs before creating a separate file-only project. "
         "Piapro supports only one instance per computer: reuse the existing instance. "
         "Piapro singer track_index is an INTERNAL score track, separate from Cubase host UIDs. "
         "Routing uses an explicitly enabled bounded UI fallback and actual readback; reserved MCP ports cannot be music routes. "
@@ -62,6 +64,12 @@ class HostControlChange(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     id: str
     value: float
+
+
+class AudioReplacement(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    path: str
+    expected_sha256: str
 
 
 class CurvePoint(BaseModel):
@@ -520,6 +528,23 @@ def cubase_create_project(
 ) -> dict:
     """Create a native project by byte-copying a registered local template into a NEW absolute directory. Never replaces existing content or closes another project. Opening requires no currently open project. Check live_state_verified; startup/licensing may remain pending. Use cubase_load_piapro afterward to verify its editor."""
     return cubase.create_project(template_id, project_directory, name, open_project, timeout_seconds)
+
+
+@mcp.tool(annotations=READ)
+def cubase_inspect_audio_template(path: str) -> dict:
+    """Read a supported Cubase 14 RIF2 template's WAV slots, track names, geometry, and source SHA-256. A PCM WAV path returns replacement format and SHA-256. The CPR must use one full-length WAV at frame zero per track, copied to its Audio folder."""
+    return audio_templates.inspect(path)
+
+
+@mcp.tool(annotations=WRITE)
+def cubase_create_audio_project(
+    path: str, expected_sha256: str, project_directory: str,
+    name: str | None = None, replacements: dict[str, AudioReplacement] | None = None,
+) -> dict:
+    """Create a separate native audio project with its own Audio folder. Use a new sibling directory with a name and CPR filename matching the template's UTF-8 byte widths. Key replacements by inspected slot filename and supply hash-checked PCM WAVs of the same format and frame count. File-only, with no Cubase launch or live playback verification."""
+    return audio_templates.create(path, expected_sha256, project_directory, name, {
+        slot: (item.path, item.expected_sha256) for slot, item in (replacements or {}).items()
+    })
 
 
 @mcp.tool(annotations=READ)

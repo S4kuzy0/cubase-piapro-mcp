@@ -116,7 +116,8 @@ def test_host_extension_discovery_requires_explicit_preview(tmp_path, preview):
             extension = {"cubase_get_interfaces", "cubase_list_plugins", "cubase_get_controls",
                          "cubase_set_controls", "cubase_load_plugin"}
             assert names & extension == (extension if preview else set())
-            assert len(names) == (38 if preview else 33)
+            assert {"cubase_inspect_audio_template", "cubase_create_audio_project"} <= names
+            assert len(names) == (40 if preview else 35)
             if preview:
                 schema = next(tool.input_schema for tool in tools if tool.name == "cubase_set_controls")
                 fields = schema["$defs"]["HostControlChange"]["properties"]

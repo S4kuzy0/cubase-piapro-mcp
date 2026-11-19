@@ -79,6 +79,14 @@ loopMIDI 主程序可安装到其他数据盘；迁移时保留上述端口名�
 
 无外部媒体必须由操作者检查；CPR 部分解析不能自动证明这一点。模板在本机状态目录中保存，现有模板不覆盖。新工程旁的 `.mcp-project.local.json` 记录模板来源；商业插件、声库和用户工程不随代码分发。
 
+#### WAV 分轨模板（开发分支）
+
+1. 准备通过 Cubase 14 保存的 Windows CPR。每条音轨放一段从工程起点开始的完整 WAV，并在导入时将 WAV 复制到工程的 `Audio` 文件夹。对 CPR 调用 `cubase_inspect_audio_template`，取得工程哈希、音轨名、WAV 槽位和 PCM 格式。
+2. 对要替换的 WAV 调用同一个检查工具取得哈希。向 `cubase_create_audio_project` 传入模板的 `path`、`expected_sha256` 和新目录的绝对路径 `project_directory`。可选的 `replacements` 以检查结果中的 WAV 槽位为键，每项传入 `path` 和 `expected_sha256`。其余槽位使用模板 WAV。替换文件须与对应槽位具有相同的采样率、声道数、采样字节宽度及帧数。
+3. 在 Cubase 打开返回的 `project_path`，检查 Pool 和播放。工具会写入独立的 CPR 与 `Audio`，并返回 `live_state_verified: false`。音频事件、轨道设置和模板中已有的节拍与 Hitpoints 随模板保留。
+
+使用新的同级目录。目录名和 CPR 文件名的 UTF-8 字节数分别须与原模板一致，例如 `Drop` 和 `Test` 等长。这让副本可以替换已识别的路径字段并保留 Cubase 序列化记录的偏移。当前只接受工具能核对的 RIF2 布局。请将生成工程留在生成时的路径，Cubase 的「备份工程」可用于迁移。
+
 ### 乐谱数据
 
 先调用 `inspect_project`，保留返回的 `sha256` 和音符 `id`。随后调用 `edit_notes`、`transpose_notes` 或 `set_control_curve`，建议先写入新文件。同路径写入会自动生成并校验原内容备份；源哈希不匹配时拒绝写入。
