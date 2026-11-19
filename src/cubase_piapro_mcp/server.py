@@ -540,9 +540,11 @@ def cubase_inspect_audio_template(path: str) -> dict:
 
 
 @mcp.tool(annotations=READ)
-def cubase_verify_midi_import(path: str, midi_path: str, expected_start_tick: int = 0) -> dict:
-    """Compare named note tracks in an SMF to single parts on MIDI tracks in a saved Cubase 14 RIF2 project. Checks part start and individual note timing, length, pitch, velocity and channel at 480 ticks per quarter. Part length is reported separately. Does not import or activate anything."""
-    return cpr_midi.verify(path, midi_path, expected_start_tick)
+def cubase_verify_midi_import(
+    path: str, midi_path: str, expected_start_tick: int = 0, track_map: dict[str, str] | None = None,
+) -> dict:
+    """Compare SMF note tracks with single parts on MIDI or instrument tracks in a saved Cubase 14 RIF2 project. Optionally map exact source names to destination track names. Checks placement, timing, length, pitch, velocity and channel at 480 ticks per quarter. Reports part length separately. Read-only."""
+    return cpr_midi.verify(path, midi_path, expected_start_tick, track_map)
 
 
 @mcp.tool(annotations=READ)

@@ -27,7 +27,7 @@ PPSF 时序既存在 Events，也存在 EditorDatas。仅在目标音符的映�
 |---|---|
 | `get_capabilities` | 当前版本、实现、限制、状态目录及激活策略 |
 | `inspect_project` | 工程摘要、声库、音符分页及 SHA-256 |
-| `cubase_verify_midi_import` | 读取支持布局的已保存普通 MIDI 轨，核对 Part 起点和源文件音符 |
+| `cubase_verify_midi_import` | 读取支持布局的已保存普通 MIDI 轨和乐器轨，可用轨名映射核对 Part 起点和源文件音符 |
 | `cubase_list_vst3_instruments` | 读取 LE 14 VST3 扫描缓存中的乐器类 ID 和元数据 |
 | `edit_notes` | 修改已有音符的支持字段 |
 | `transpose_notes` | 全部或指定轨道移调 |

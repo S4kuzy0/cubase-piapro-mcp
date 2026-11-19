@@ -21,22 +21,54 @@ def _require(condition: bool) -> None:
     if not condition:
         raise IntegrationError(
             "UNSUPPORTED_CPR_MIDI_LAYOUT",
-            "Expected Cubase 14 RIF2 MIDI tracks with inline note records. Only one non-looped part per matched track can be verified.",
+            "Expected Cubase 14 RIF2 tracks with inline note records. Only one non-looped part per matched track can be verified.",
         )
+
+
+def _track_records(data: bytes, base: int, limit: int, name: bytes) -> list[audio_templates.Record]:
+    header = struct.pack(">I", len(name) + 1) + name + b"\0"
+    if data.find(audio_templates.OBJECT_DEF + header, base, limit) >= 0:
+        return audio_templates._records(data, base, limit, name, 4)
+
+    # With instrument tracks present, Cubase can declare the MIDI superclass
+    # without an object body. Its ordinary track instances then use references.
+    declaration = b"\xff" * 7 + b"\xfe" + header + b"\0\x04"
+    first = data.find(declaration, base, limit)
+    if first == -1:
+        _require(data.find(b"\0" + name + b"\0", base, limit) == -1)
+        return []
+    _require(data.find(declaration, first + len(declaration), limit) == -1)
+    offset = first + 8
+    reference = struct.pack(">Q", audio_templates.OBJECT_REF | (offset - base))
+    refs = re.compile(re.escape(reference)).finditer(data, first + len(declaration), limit)
+    records = []
+    for match in refs:
+        start = match.end() + 8
+        _require(start < limit)
+        end = start + struct.unpack_from(">Q", data, match.end())[0]
+        _require(start < end <= limit)
+        records.append(audio_templates.Record(match.start(), start, end))
+    return records
 
 
 def _tracks(data: bytes) -> list[dict]:
     try:
         base, limit = audio_templates._arrangement(data)
-        tracks = audio_templates._records(data, base, limit, b"MMidiTrackEvent", 4)
+        tracks = [
+            (record, kind) for name, kind in (
+                (b"MMidiTrackEvent", "midi"), (b"MInstrumentTrackEvent", "instrument")
+            ) for record in _track_records(data, base, limit, name)
+        ]
+        tracks.sort(key=lambda item: item[0].header)
         events = audio_templates._records(data, base, limit, b"MMidiPartEvent", 2)
         parts = audio_templates._records(data, base, limit, b"MMidiPart", 2)
         output = []
-        for track in tracks:
+        for track, kind in tracks:
             name = audio_templates._string(data, track.start + 42, track.end).text
             owned = [event for event in events if track.contains(event)]
+            summary = {"name": name, "kind": kind, "part_count": len(owned)}
             if len(owned) != 1:
-                output.append({"name": name, "part_count": len(owned)})
+                output.append(summary)
                 continue
             event = owned[0]
             clips = [part for part in parts if event.contains(part)]
@@ -58,7 +90,7 @@ def _tracks(data: bytes) -> list[dict]:
                 _require(status == 0x90 and 0 <= channel < 16 and 0 <= pitch < 128 and 0 < velocity < 128)
                 _require(0 <= position < length and 0 < duration <= length)
                 notes[(round(position, 8), round(duration, 8), pitch, velocity, channel)] += 1
-            output.append({"name": name, "part_count": 1, "part_name": clip_name.text,
+            output.append(summary | {"part_name": clip_name.text,
                            "part_start_tick": start, "part_length_ticks": length, "notes": notes})
         return output
     except IntegrationError as exc:
@@ -90,19 +122,21 @@ def _source_tracks(data: bytes) -> list[dict]:
     return sources
 
 
-def _compare(source: dict, targets: list[dict], expected_start_tick: int) -> dict:
+def _compare(source: dict, targets: list[dict], expected_start_tick: int, target_name: str) -> dict:
     name = source["name"]
     notes = source["notes"]
-    matches = [track for track in targets if track["name"] == name]
+    matches = [track for track in targets if track["name"] == target_name]
     result = {"name": name, "expected_note_count": notes.total(),
               "source_length_ticks": source["source_length_ticks"], "matching_tracks": len(matches)}
     if len(matches) != 1 or matches[0]["part_count"] != 1:
-        return result | {"verified": False, "part_count": matches[0]["part_count"] if len(matches) == 1 else None}
+        details = matches[0] if len(matches) == 1 else {"part_count": None}
+        return details | result | {"target_name": target_name, "verified": False}
     target = matches[0].copy()
     actual = target.pop("notes")
     note_match = actual == notes
     start_match = target["part_start_tick"] == expected_start_tick
-    return result | target | {
+    return target | result | {
+        "target_name": target_name,
         "verified": note_match and start_match, "note_count": actual.total(),
         "missing_or_changed_notes": (notes - actual).total(),
         "extra_or_changed_notes": (actual - notes).total(),
@@ -112,7 +146,7 @@ def _compare(source: dict, targets: list[dict], expected_start_tick: int) -> dic
     }
 
 
-def verify(path: str, midi_path: str, expected_start_tick: int) -> dict:
+def verify(path: str, midi_path: str, expected_start_tick: int, track_map: dict[str, str] | None = None) -> dict:
     if expected_start_tick < 0:
         raise IntegrationError("INVALID_START_TICK", "Use a nonnegative project tick at 480 ticks per quarter note.")
     if Path(path).suffix.lower() != ".cpr" or Path(midi_path).suffix.lower() not in {".mid", ".midi"}:
@@ -120,9 +154,14 @@ def verify(path: str, midi_path: str, expected_start_tick: int) -> dict:
     project, cpr_data, cpr_hash = read_file(path)
     source, smf_data, smf_hash = read_file(midi_path)
     expected = _source_tracks(smf_data)
+    names = {track["name"] for track in expected}
+    overrides = track_map or {}
+    mapping = {name: overrides.get(name, name) for name in names}
+    if overrides.keys() - names or any(not name for name in mapping.values()) or len(set(mapping.values())) != len(names):
+        raise IntegrationError("INVALID_MIDI_TRACK_MAP", "Map source note tracks to distinct, nonempty CPR track names.")
     targets = _tracks(cpr_data)
-    result = [_compare(track, targets, expected_start_tick) for track in expected]
+    result = [_compare(track, targets, expected_start_tick, mapping[track["name"]]) for track in expected]
     return {"path": str(project), "sha256": cpr_hash, "midi_path": str(source), "midi_sha256": smf_hash,
             "ticks_per_quarter": TICKS_PER_QUARTER, "expected_part_start_tick": expected_start_tick,
             "verified": all(track["verified"] for track in result), "tracks": result,
-            "scope": "Saved MIDI track parts, starts, and note-on position, length, pitch, velocity and channel."}
+            "scope": "Saved MIDI and instrument track parts, starts, and note-on position, length, pitch, velocity and channel."}

@@ -1,5 +1,9 @@
 # 验证记录
 
+## 0.5.4 乐器轨 MIDI 回读
+
+Windows，Cubase LE 14.0.40.369。已保存的真实工程同时有六个空乐器轨及六个含 MIDI Part 的普通轨。轨名映射将空乐器轨报告为未匹配，同时原名映射仍匹配普通轨。把六个 Part 写入独立测试文件后，从六个乐器轨读回第 1 小节起点和全部 272 个源音符。此验证覆盖磁盘布局和音符，乐器音色和宿主加载需要独立验收。
+
 ## 0.5.3 已保存 MIDI 导入核验与 VST3 清单
 
 Windows，Cubase LE 14.0.40.369。用真实保存的 RIF2 工程验证六个 MIDI Part 的起点和 272 个音符，同源 MIDI 一致。把预期起点向后移动一拍时，六轨均报告起点不符。VST3 扫描缓存分别返回 Groove Agent SE 和 HALion Sonic 的乐器类 ID。[Cubase LE 14 的导入选项](https://www.steinberg.help/r/cubase-le/14.0/en/cubase_nuendo/topics/preferences/preferences_midi_midi_file_import_options_r.html)规定导入目标为普通 MIDI 轨。直接合并到当前工程和加载 VST3 实例仍需宿主支持。
