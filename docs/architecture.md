@@ -43,6 +43,8 @@ PPSF 时序既存在 Events，也存在 EditorDatas。仅在目标音符的映�
 | `cubase_control` | 播放、停止、录音、选中通道音量、声像、静音和独奏 |
 | `cubase_list_templates` | 校验并列出本机独立 CPR 模板 |
 | `cubase_create_project` | 复制到新目录并按需打开，分别报告文件创建与现场回读 |
+| `cubase_inspect_audio_template` | 检查 Cubase 14 音频模板的逐轨 WAV 槽位、PCM 格式和哈希 |
+| `cubase_create_audio_project` | 在新同级目录生成工程副本和独立 Audio 文件夹，可传入同格式、同帧数的替换 WAV |
 | `cubase_list_tracks` | 回读前 64 个支持通道的宿主 UID、类型、名称、乐器、选中状态和 revision |
 | `cubase_select_track` | 使用当前 revision 与实际 UID 选轨，连续回传核验 |
 | `cubase_add_track` | 添加单个 audio/midi/piapro 轨，保存原清单检查点并核验增量 |

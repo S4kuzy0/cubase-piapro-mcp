@@ -1,6 +1,6 @@
 # Cubase Piapro MCP
 
-本地运行、优先直接处理工程数据的 MCP。当前版本 0.5.0，共 33 个工具，已完成副本实机验收、离线安装及实际 Codex 注册新进程握手。适配 Windows、Cubase LE 14 和 Piapro Studio Standard，Codex 通过 stdio 启动服务。
+本地运行、优先直接处理工程数据的 MCP。当前版本 0.5.1，共 35 个工具，适配 Windows、Cubase LE 14 和 Piapro Studio Standard。Codex 通过 stdio 启动服务。
 
 ## 功能
 
@@ -72,6 +72,14 @@ loopMIDI 主程序可安装到其他数据盘；迁移时保留上述端口名�
 
 无外部媒体必须由操作者检查；CPR 部分解析不能自动证明这一点。模板在本机状态目录中保存，现有模板不覆盖。新工程旁的 `.mcp-project.local.json` 记录模板来源；商业插件、声库和用户工程不随代码分发。
 
+#### WAV 分轨模板
+
+1. 在 Cubase 14 保存原生 CPR。每条音轨放一段从工程起点开始的完整 WAV，导入时将 WAV 复制到工程的 `Audio` 文件夹。对 CPR 调用 `cubase_inspect_audio_template`，取得工程哈希、轨道名、WAV 槽位和 PCM 格式。
+2. 对替换 WAV 调用同一个检查工具取得哈希。调用 `cubase_create_audio_project` 时传入模板的 `path`、`expected_sha256` 和新目录绝对路径 `project_directory`。可选的 `replacements` 以检查结果中的 WAV 槽位为键，每项传入 `path` 和 `expected_sha256`。其余槽位沿用模板 WAV。替换 WAV 须匹配该槽位的采样率、声道数、采样字节宽度和帧数。
+3. 在 Cubase 打开返回的 `project_path`。MCP 写入独立的 CPR 与 `Audio` 文件夹，并报告 `live_state_verified: false`。音频事件、轨道设置及模板中的节拍与 Hitpoints 随模板保留。
+
+使用新的同级目录。目录名和 CPR 文件名的 UTF-8 字节数分别须与原模板一致，例如 `Drop` 和 `Test` 等长。这样可以替换已识别的路径字段并保留 Cubase 序列化记录的偏移。当前支持工具可核对的 RIF2 布局。工程迁移使用 Cubase 的「备份工程」。
+
 ### 乐谱数据
 
 先调用 `inspect_project`，保留返回的 `sha256` 和音符 `id`。随后调用 `edit_notes`、`transpose_notes` 或 `set_control_curve`，建议先写入新文件。同路径写入会自动生成并校验原内容备份；源哈希不匹配时拒绝写入。
@@ -137,6 +145,6 @@ loopMIDI 主程序可安装到其他数据盘；迁移时保留上述端口名�
 
 测试覆盖参数与未知 XML 保留、旧哈希拒绝、备份恢复、MIDI 起止配对、控制曲线、新乐谱和真实 stdio MCP 握手。旧版 PPSF 测试通过环境变量 `CP_TEST_PPSF` 指向本机原始资料，EVEC/表情样本通过 `CP_TEST_EXPRESSIONS`，范围与扩展音素通过 `CP_TEST_EVEC_SELECTION`，解锁后的实际宿主回归通过 `CP_TEST_EVEC_ACCEPTANCE` 指向本机自制 A/B 目录；乐曲、截图、音频及恢复点不随项目分发。
 
-33 个工具及示例见 [工具与架构](docs/architecture.md)。实际验证状态见 [验证记录](docs/validation.md)，查询边界修复见 [轨道查询回归](docs/crash-regression.md)，架构与决策见 [项目记忆](docs/project-memory.md)。第三方来源和许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+工具及示例见 [工具与架构](docs/architecture.md)。实际验证状态见 [验证记录](docs/validation.md)，查询边界修复见 [轨道查询回归](docs/crash-regression.md)，架构与决策见 [项目记忆](docs/project-memory.md)。第三方来源和许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-发布包与对应源码见 [v0.5.0 私有发布](https://github.com/S4kuzy0/cubase-piapro-mcp/releases/tag/v0.5.0)。发布 wheel 的远端摘要已与本机实际安装包核对。
+上一版安装包与对应源码见 [v0.5.0 私有发布](https://github.com/S4kuzy0/cubase-piapro-mcp/releases/tag/v0.5.0)。本分支的 0.5.1 本地安装包由当前源码构建。
