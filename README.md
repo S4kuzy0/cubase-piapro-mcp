@@ -1,8 +1,14 @@
 # Cubase / Piapro MCP
 
-**优先直接处理乐谱数据、带哈希校验与恢复副本的本地 MCP。** 读取和编辑 VSQX、旧版二进制 PPSF、标准 MIDI；在已验证的 Windows 布局中连接 Cubase 与 Piapro Studio。
+通过本地 MCP 检查和编辑 VSQX、已验证布局的旧版二进制 PPSF 及 MIDI，也可以在受支持的 Windows 环境里连接 Cubase 与 Piapro Studio。写入前用输入哈希确认版本，并保留可恢复副本。
 
-稳定版 **0.5.0 / 33 个工具 / MIT**。不分发 Cubase、Piapro、声库、商业插件或用户歌曲。
+| 目标 | 从这里开始 |
+| --- | --- |
+| 先验证乐谱处理 | [安装](#安装)后运行[离线示例](#先跑一个不需要-daw-的例子)，无需启动 DAW |
+| 在编辑器里操作 | [连接 MCP 与宿主](#连接-mcp-与宿主)，先核对版本和现场状态 |
+| 查看工具参数 | [使用详解](docs/usage.md)与[架构](docs/architecture.md) |
+
+稳定版 **0.5.0** 提供 **33 个工具**，采用 [MIT](LICENSE)。Cubase、Piapro、声库和商业插件由使用者自行准备。
 
 ## 能力与边界
 
