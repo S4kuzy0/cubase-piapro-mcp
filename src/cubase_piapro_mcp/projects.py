@@ -155,3 +155,31 @@ def create_score(
         "live_state_updated": False,
         "note_count": len(entries),
     }
+
+
+def _require_midi_path(path):
+    if Path(path).suffix.lower() not in (".mid", ".midi"):
+        raise IntegrationError("FORMAT_MISMATCH", "Use a .mid or .midi file.")
+
+
+def create_midi(output_path, tracks, tempo_bpm, numerator, denominator, ticks_per_beat, length_ticks):
+    _require_midi_path(output_path)
+    result = midi.create(tracks, tempo_bpm, numerator, denominator, ticks_per_beat, length_ticks)
+    return write_result(None, output_path, result) | midi.inspect(result) | {"live_state_updated": False}
+
+
+def _write_midi_edit(path, output_path, expected_sha256, transform, *args):
+    _require_midi_path(path)
+    _require_midi_path(output_path)
+    source, data, sha = read_expected(path, expected_sha256)
+    result = transform(data, *args)
+    return write_result(source, output_path, result, sha) | midi.inspect(result) | {"live_state_updated": False}
+
+
+def arrange_midi_notes(path, output_path, expected_sha256, additions, deletions):
+    return _write_midi_edit(path, output_path, expected_sha256, midi.arrange, additions, deletions)
+
+
+def set_midi_track_patch(path, output_path, expected_sha256, track_index, channel, program, bank_msb, bank_lsb):
+    return _write_midi_edit(path, output_path, expected_sha256, midi.set_initial_patch,
+                            track_index, channel, program, bank_msb, bank_lsb)

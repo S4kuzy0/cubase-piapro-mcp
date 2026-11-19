@@ -58,6 +58,29 @@ class AudioReplacement(BaseModel):
     expected_sha256: str
 
 
+class MidiNote(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    start_tick: int
+    duration_tick: int
+    note_num: int
+    velocity: int = 80
+
+
+class MidiTrack(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    name: str
+    channel: int
+    notes: list[MidiNote]
+    program: int | None = None
+    bank_msb: int | None = None
+    bank_lsb: int | None = None
+
+
+class MidiPlacedNote(MidiNote):
+    track_index: int
+    channel: int
+
+
 class CurvePoint(BaseModel):
     model_config = ConfigDict(extra="forbid")
     tick: int
@@ -204,6 +227,37 @@ def transpose_notes(
     return projects.transpose(
         path, output_path, semitones, expected_sha256, track_index
     )
+
+
+@mcp.tool(annotations=WRITE)
+def create_midi(
+    output_path: str, tracks: list[MidiTrack], tempo_bpm: float,
+    numerator: int = 4, denominator: int = 4, ticks_per_beat: int = 480,
+    length_ticks: int | None = None,
+) -> dict:
+    """Write a new Standard MIDI File type 1 with a conductor and named note tracks. Channels, program and optional bank bytes are zero-based. Program Change is MIDI data, independent of VST assignment. File-only."""
+    return projects.create_midi(output_path, [track.model_dump() for track in tracks], tempo_bpm,
+                                numerator, denominator, ticks_per_beat, length_ticks)
+
+
+@mcp.tool(annotations=WRITE)
+def arrange_midi_notes(
+    path: str, output_path: str, expected_sha256: str,
+    additions: list[MidiPlacedNote] | None = None, deletions: list[str] | None = None,
+) -> dict:
+    """Insert or delete notes in a Standard MIDI File. Use current file SHA-256 and inspected note IDs. Returns a saved file and per-track counts. File-only."""
+    return projects.arrange_midi_notes(path, output_path, expected_sha256,
+                                       [note.model_dump() for note in additions or []], deletions or [])
+
+
+@mcp.tool(annotations=WRITE)
+def set_midi_track_patch(
+    path: str, output_path: str, expected_sha256: str, track_index: int, channel: int,
+    program: int, bank_msb: int | None = None, bank_lsb: int | None = None,
+) -> dict:
+    """Set the initial Bank Select/Program Change on the specified SMF track and channel. Values and indexes are zero-based. Later Program Change events are preserved. This writes MIDI data only."""
+    return projects.set_midi_track_patch(path, output_path, expected_sha256,
+                                         track_index, channel, program, bank_msb, bank_lsb)
 
 
 @mcp.tool(annotations=WRITE)

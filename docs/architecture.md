@@ -45,6 +45,9 @@ PPSF 时序既存在 Events，也存在 EditorDatas。仅在目标音符的映�
 | `cubase_create_project` | 复制到新目录并按需打开，分别报告文件创建与现场回读 |
 | `cubase_inspect_audio_template` | 检查 Cubase 14 音频模板的逐轨 WAV 槽位、PCM 格式和哈希 |
 | `cubase_create_audio_project` | 在新同级目录生成工程副本和独立 Audio 文件夹，可传入同格式、同帧数的替换 WAV |
+| `create_midi` | 生成含速度、拍号、轨道名称和可选 Program Change 的 SMF type 1 |
+| `arrange_midi_notes` | 对现有 SMF 增删音符，校验来源 SHA-256 和音符 ID |
+| `set_midi_track_patch` | 编辑 SMF 起点的音色程序及音色库事件 |
 | `cubase_list_tracks` | 回读前 64 个支持通道的宿主 UID、类型、名称、乐器、选中状态和 revision |
 | `cubase_select_track` | 使用当前 revision 与实际 UID 选轨，连续回传核验 |
 | `cubase_add_track` | 添加单个 audio/midi/piapro 轨，保存原清单检查点并核验增量 |

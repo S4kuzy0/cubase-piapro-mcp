@@ -42,6 +42,9 @@ def test_real_stdio_discovery_edit_error_and_recovery(tmp_path, mode):
                 "cubase_create_project",
                 "cubase_inspect_audio_template",
                 "cubase_create_audio_project",
+                "create_midi",
+                "arrange_midi_notes",
+                "set_midi_track_patch",
                 "cubase_add_track",
                 "cubase_select_track",
                 "cubase_load_piapro",
@@ -146,7 +149,7 @@ def test_real_stdio_native_singer_file_contract(tmp_path, mode):
         params = StdioServerParameters(command=sys.executable, args=[str(ROOT / "run_server.py")], env=env)
         async with Client(params, mode=mode) as client:
             discovered = await client.list_tools()
-            assert len(discovered.tools) == 35
+            assert len(discovered.tools) == 38
             result = await client.call_tool("piapro_list_singers", {"path": native_path})
             assert not result.is_error
             current = unpack(result)

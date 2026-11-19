@@ -1,6 +1,6 @@
 # Cubase Piapro MCP
 
-本地运行、优先直接处理工程数据的 MCP。当前版本 0.5.1，共 35 个工具，适配 Windows、Cubase LE 14 和 Piapro Studio Standard。Codex 通过 stdio 启动服务。
+本地运行、优先直接处理工程数据的 MCP。当前版本 0.5.2，共 38 个工具，适配 Windows、Cubase LE 14 和 Piapro Studio Standard。Codex 通过 stdio 启动服务。
 
 ## 功能
 
@@ -82,6 +82,10 @@ loopMIDI 主程序可安装到其他数据盘；迁移时保留上述端口名�
 
 ### 乐谱数据
 
+`create_midi` 生成带速度、拍号和命名轨道的标准 MIDI 文件。用 `inspect_project` 回读轨道、音符和 SHA-256 后，`arrange_midi_notes` 可按轨添加或删除音符，`edit_notes` 可调整现有音符的音高、位置、时长和力度。三个工具都使用从零开始的 MIDI 通道，音符时间从轨道起点计。
+
+`set_midi_track_patch` 为指定轨道及通道设置起点的 Bank Select / Program Change，并保留之后的切换。实际发声取决于 Cubase 轨道所连接的乐器及其音色映射。Cubase LE 14 中，文件导入和 VST 乐器分配是宿主步骤。
+
 先调用 `inspect_project`，保留返回的 `sha256` 和音符 `id`。随后调用 `edit_notes`、`transpose_notes` 或 `set_control_curve`，建议先写入新文件。同路径写入会自动生成并校验原内容备份；源哈希不匹配时拒绝写入。
 
 `piapro_import` 会先导出当前 PPSF 快照，再从经哈希验证的暂存副本导入。PPSF 覆盖提示仅在快照完成后自动确认；文件错误会返回错误码和快照路径。VSQX/MIDI 的导入可能追加轨道；其返回值明确标记尚未验证。继续调用 `piapro_export` 回读并核对音符和参数，必要时用原 PPSF 快照恢复。空乐曲首次导入时，可设置 `initialize_empty=true`；只有乐谱导出均禁用、无可撤消操作且宿主回传已停止时才接受。
@@ -147,4 +151,4 @@ loopMIDI 主程序可安装到其他数据盘；迁移时保留上述端口名�
 
 工具及示例见 [工具与架构](docs/architecture.md)。实际验证状态见 [验证记录](docs/validation.md)，查询边界修复见 [轨道查询回归](docs/crash-regression.md)，架构与决策见 [项目记忆](docs/project-memory.md)。第三方来源和许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-上一版安装包与对应源码见 [v0.5.0 私有发布](https://github.com/S4kuzy0/cubase-piapro-mcp/releases/tag/v0.5.0)。本分支的 0.5.1 本地安装包由当前源码构建。
+此前安装包与对应源码见 [v0.5.0 私有发布](https://github.com/S4kuzy0/cubase-piapro-mcp/releases/tag/v0.5.0)。本分支的 0.5.2 本地安装包由当前源码构建。
