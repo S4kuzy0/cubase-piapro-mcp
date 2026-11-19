@@ -1,5 +1,9 @@
 # 验证记录
 
+## 0.5.3 已保存 MIDI 导入核验与 VST3 清单
+
+Windows，Cubase LE 14.0.40.369。用真实保存的 RIF2 工程验证六个 MIDI Part 的起点和 272 个音符，同源 MIDI 一致。把预期起点向后移动一拍时，六轨均报告起点不符。VST3 扫描缓存分别返回 Groove Agent SE 和 HALion Sonic 的乐器类 ID。[Cubase LE 14 的导入选项](https://www.steinberg.help/r/cubase-le/14.0/en/cubase_nuendo/topics/preferences/preferences_midi_midi_file_import_options_r.html)规定导入目标为普通 MIDI 轨。直接合并到当前工程和加载 VST3 实例仍需宿主支持。
+
 ## 0.5 多区段与其他音素
 
 验证日期：2026-10-17，北京时间。沿用下述环境及 host-cache-1，确认另一聊天任务完成、Cubase 未运行、输入桌面 Default 后，仅打开 E 盘独立模板副本，使用自制乐谱；原训练 CPR 未打开。0.5.0 已从最终 wheel 离线安装，实际 Codex 配置启动的新进程已核验。

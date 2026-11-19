@@ -11,7 +11,7 @@ from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict
 
 from . import __version__, projects, storage, live_midi, windows, cubase, project_templates, singers, routing, expressions, piapro_evec, expression_ranges, note_selection
-from . import audio_templates
+from . import audio_templates, cpr_midi, vst_catalog
 
 mcp = MCPServer(
     "cubase-piapro",
@@ -537,6 +537,18 @@ def cubase_create_project(
 def cubase_inspect_audio_template(path: str) -> dict:
     """Read a supported Cubase 14 RIF2 template's WAV slots, track names, geometry, and source SHA-256. A PCM WAV path returns replacement format and SHA-256. The CPR must use one full-length WAV at frame zero per track, copied to its Audio folder."""
     return audio_templates.inspect(path)
+
+
+@mcp.tool(annotations=READ)
+def cubase_verify_midi_import(path: str, midi_path: str, expected_start_tick: int = 0) -> dict:
+    """Compare named note tracks in an SMF to single parts on MIDI tracks in a saved Cubase 14 RIF2 project. Checks part start and individual note timing, length, pitch, velocity and channel at 480 ticks per quarter. Part length is reported separately. Does not import or activate anything."""
+    return cpr_midi.verify(path, midi_path, expected_start_tick)
+
+
+@mcp.tool(annotations=READ)
+def cubase_list_vst3_instruments() -> dict:
+    """List instrument classes and class IDs from the local Cubase LE 14 VST3 scan cache. Scanned metadata does not establish current license, loaded state, or assignability."""
+    return vst_catalog.list_instruments()
 
 
 @mcp.tool(annotations=WRITE)

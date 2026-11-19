@@ -1,6 +1,6 @@
 # Cubase Piapro MCP
 
-本地运行、优先直接处理工程数据的 MCP。当前版本 0.5.2，共 38 个工具，适配 Windows、Cubase LE 14 和 Piapro Studio Standard。Codex 通过 stdio 启动服务。
+本地运行、优先直接处理工程数据的 MCP。当前版本 0.5.3，共 40 个工具，适配 Windows、Cubase LE 14 和 Piapro Studio Standard。Codex 通过 stdio 启动服务。
 
 ## 功能
 
@@ -59,6 +59,10 @@ loopMIDI 主程序可安装到其他数据盘；迁移时保留上述端口名�
 ## 使用流程
 
 ### 工程与音轨
+
+`cubase_verify_midi_import` 将保存后的 Cubase 14 CPR 与 `.mid` 源文件按轨名比对，检查单一 MIDI Part 的起点和每个音符的位置、时值、音高、力度及通道。起点默认是工程第 1 小节，Part 长度单独报告。此工具支持经过验证的 RIF2 普通 MIDI 轨布局。
+
+`cubase_list_vst3_instruments` 从 Cubase LE 14 的扫描缓存读取 VST3 乐器名和类 ID。同名类以 ID 区分。Cubase LE 14 的 MIDI 导入目的地为普通 MIDI 轨。两个工具均为只读，保存、导入及插件分配须由宿主完成。
 
 先用 `cubase_list_templates` 取得模板 ID。`cubase_create_project` 把模板 CPR 原字节复制到全新的绝对路径目录；打开工程要求当前没有其他工程，不会关闭用户现场。检查 `live_state_verified`，然后用返回的轨道 `revision` 调用 `cubase_load_piapro`。
 
@@ -151,4 +155,4 @@ loopMIDI 主程序可安装到其他数据盘；迁移时保留上述端口名�
 
 工具及示例见 [工具与架构](docs/architecture.md)。实际验证状态见 [验证记录](docs/validation.md)，查询边界修复见 [轨道查询回归](docs/crash-regression.md)，架构与决策见 [项目记忆](docs/project-memory.md)。第三方来源和许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-此前安装包与对应源码见 [v0.5.0 私有发布](https://github.com/S4kuzy0/cubase-piapro-mcp/releases/tag/v0.5.0)。本分支的 0.5.2 本地安装包由当前源码构建。
+此前安装包与对应源码见 [v0.5.0 私有发布](https://github.com/S4kuzy0/cubase-piapro-mcp/releases/tag/v0.5.0)。本分支的 0.5.3 本地安装包由当前源码构建。
