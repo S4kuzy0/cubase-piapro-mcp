@@ -233,3 +233,11 @@ piapro_evec.py 的首次颜色/尾音生成采用动态标题与像素框定位�
 2026-11-20，北京时间。Cubase LE 14.0.40 的原生 sfizz-multi MIDI Loop 可以同时携带单个乐段和加载 SFZ 的乐器设置。旧 CPR 定点写入曾在宿主实例化时丢轨。复用原生导出可保留 Cubase 的控件和插件状态。文件工具只替换音符、相关标签、乐段时长及状态里的 SFZ 路径。已有工程仍由 Cubase 原生导入和保存。
 
 已在 Codex 注册的新 stdio 进程验证 0.5.5 的 42 工具。通过新增工具生成六份 Loop，与此前实际导入并逐轨发声的六份 Loop 比对，除音符对象 ID 和 XML 空白外一致。部署后读取 Cubase 保存的工程并逐轨核验第 1 小节起的 244 个音符和 Part 长度。原宿主保存工程未改写。独立环境运行 87 项通过，73 项需要旧版 Piapro 本机样本的测试被跳过。操作步骤见 [Cubase MIDI Loop 工作流程](cubase-midi-loop-workflow.md)。
+
+## 2026-11-20 15:15:57 北京时间 · Codex · WAV 重建程序和 Wave 的六轨回读
+
+从单份器乐 WAV 生成固定速度 MIDI、三份可调 Vital 波表预设、三份鼓采样与 SFZ、Cubase MIDI Loop。分离使用本地 Demucs，转谱使用 Basic Pitch ONNX，波表与包络拟合使用 Vita，VST3 状态经官方插件重载，Cubase 桥接使用 0.5.5 文件接口。源码与配置示例在 wav-rebuild。选择器/命令行支持独立新输出目录，样本与模型不随源码分发。
+
+Cubase LE 14 原生保存再重新打开八小节工程，宿主回报六条独立乐器轨。MIDI Remote 独奏测 Cubase 进程音频，Kick、Clap、Hats、Bass、Lead、Pad 全部有声。396 个音符的起点、时长、键位、通道和原生高精度力度匹配；两个 Clap 的七位力度取整差一档。三份 Vital 状态与三份 SFZ 路径逐轨回读。首次安装后，未重扫的宿主即使回报轨道插件名也可能静音；重扫并重新打开工程后实际加载。预览的鼓使用 sfizz 立体声实例，同一插件包的 sfizz-multi 在 Pedalboard 初始化报错；Cubase 中 sfizz-multi 逐轨实测正常。
+
+分段等电平对照区分两项质量：从混音自动转谱仍会出现错音和多余鼓击，旧估计 MIDI 只能作为参考。独立音色实验使用旧 Lead 参考分轨和 MIDI，前六小节 48 音拟合，后两小节 11 音测试，含新的 MIDI 音高 68；官方 Vital 在改调、改时值后渲染结果改变。后一项没有用于生成单 WAV 工程。后续可按音乐准确度优先改进 Pad 与鼓组识别。新歌的 MIDI Loop 目前须由 Cubase 原生导入并保存。

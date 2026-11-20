@@ -1,0 +1,11 @@
+{
+  "separation_python": "path/to/demucs-env/Scripts/python.exe",
+  "demucs_models": "path/to/local/demucs-models",
+  "pitch_model": "path/to/basic-pitch/nmp.onnx",
+  "bridge_python": "path/to/cubase-piapro-mcp-env/Scripts/python.exe",
+  "sfizz_template": "path/to/native-sfizz-multi-export.midiloop",
+  "vital_plugin": "path/to/Vital.vst3",
+  "sfizz_plugin": "path/to/sfizz.vst3/Contents/x86_64-win/sfizz.vst3",
+  "output_root": "path/to/output",
+  "instrumental": true
+}
