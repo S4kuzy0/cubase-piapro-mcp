@@ -1,12 +1,13 @@
 # Cubase Piapro MCP
 
-本地运行、优先直接处理工程数据的 MCP。当前版本 0.5.4，共 40 个工具，适配 Windows、Cubase LE 14 和 Piapro Studio Standard。Codex 通过 stdio 启动服务。
+本地运行、优先直接处理工程数据的 MCP。当前版本 0.5.5，共 42 个工具，适配 Windows、Cubase LE 14 和 Piapro Studio Standard。Codex 通过 stdio 启动服务。
 
 ## 功能
 
 - VSQX 3/4：读取音符、歌词、音素、声库表；修改已有音符；插入、删除音符；替换或合并控制曲线。VSQX4 可用已有声库表新建乐谱。
 - 旧版二进制 PPSF：直接读取及修改音符音高、位置、时长、力度、歌词、音素。先要求原始文件精确二进制往返；修改时按长度差保留事件与块的尾部字节；时序修改同步已验证对应关系的编辑器副本，其余块保留。不经通用乐谱模型重建工程。
 - 标准 MIDI：匹配同通道的音符起止事件，修改音高、时长、位置和力度，保留其他消息。
+- 采样乐器轨可从原生 sfizz-multi 模板和标准 MIDI 生成 Cubase MIDI Loop，并在 Cubase 保存工程后逐音符回读。[Cubase MIDI Loop 工作流程](docs/cubase-midi-loop-workflow.md)
 - CPR：借助 CubaseTools 核心做部分只读解析，保留重名轨道。结果为启发式提取，不能作为完整工程或实时状态。
 - Piapro：动态发现 Windows 窗口、菜单与标准文件对话框，用原生激活通知和窗口消息导入、导出，无须前台切换或鼠标输入。WAV 为当前选中 Piapro 音轨。
 - 歌手/音色：读取本机安装元数据及实际导出的原生歌手定义，直接修改 PPSF 歌手表与两份 Program Change；现场切换先快照，再导入及完整乐谱回读，失败恢复并再次回读。本机六种 Miku 音色的原生赋值与回读均已实测。
@@ -60,7 +61,7 @@ loopMIDI 主程序可安装到其他数据盘；迁移时保留上述端口名�
 
 ### 工程与音轨
 
-`cubase_verify_midi_import` 将保存后的 Cubase 14 CPR 与 `.mid` 源文件按轨名比对，检查单一 MIDI Part 的起点和每个音符的位置、时值、音高、力度及通道。起点默认是工程第 1 小节，Part 长度单独报告。支持 RIF2 普通 MIDI 轨和乐器轨。改过轨名时传入 `track_map`，例如 `{"Lead": "Lead VST"}`。
+`cubase_verify_midi_import` 将保存后的 Cubase 14 CPR 与 `.mid` 源文件按轨名比对，检查单一 MIDI Part 的起点和每个音符的位置、时值、音高、力度及通道。起点默认是工程第 1 小节，Part 长度单独报告。支持 RIF2 普通 MIDI 轨和乐器轨，也能回读导入原生 MIDI Loop 后保存的音符。改过轨名时传入 `track_map`，例如 `{"Lead": "Lead VST"}`。
 
 `cubase_list_vst3_instruments` 从 Cubase LE 14 的扫描缓存读取 VST3 乐器名和类 ID。同名类以 ID 区分。Cubase LE 14 的 MIDI 导入目的地为普通 MIDI 轨。两个工具均为只读，保存、导入及插件分配须由宿主完成。
 

@@ -227,3 +227,9 @@ piapro_evec.py 的首次颜色/尾音生成采用动态标题与像素框定位�
 本轮恢复初始空原生快照并完整回读，再经原生 File/Close 关闭自己的工程、正常 WM_CLOSE 退出自己的 Cubase。原训练 CPR、测试 CPR 磁盘及实际驱动哈希全部不变；没有新增转储，loopMIDI 保留。没有创建等待自动化。功能发布遵守已记录的明确限制；特别是 release-only 变化颤音组合会报 RELEASE_ONLY_VIBRATO_UNSUPPORTED，不能声称支持或静默变平直。私有版本同步及发布收尾见下一段。
 
 0.5 发布收尾：实现提交 c31a046a86685ce4438d9c06d2c8e1aaaa529d8e 已推送，GitHub API 核验 main 包含本提交且仓库仍为私有。创建私有版本 v0.5.0 并上传已验证 wheel，发布地址为 https://github.com/S4kuzy0/cubase-piapro-mcp/releases/tag/v0.5.0；远端标签指向本实现提交，资产大小 131379 字节，GitHub 资产 digest 与本地 SHA-256 5f26a194cd8536d2b581e927dba8f2271a0ab9fb5cd72063cec472425ecc912b 完全一致。只上传源码/文档及已检查的 wheel，无个人配置、恢复点、乐谱、音频或声库。实际 0.5.0 安装、33 工具新进程、现场保护与全部所需验收已完成；后续维护从已记录的宿主限制继续，不重复轮询旧训练聊天。
+
+## 0.5.5 原生 MIDI Loop
+
+2026-11-20，北京时间。Cubase LE 14.0.40 的原生 sfizz-multi MIDI Loop 可以同时携带单个乐段和加载 SFZ 的乐器设置。旧 CPR 定点写入曾在宿主实例化时丢轨。复用原生导出可保留 Cubase 的控件和插件状态。文件工具只替换音符、相关标签、乐段时长及状态里的 SFZ 路径。已有工程仍由 Cubase 原生导入和保存。
+
+已在 Codex 注册的新 stdio 进程验证 0.5.5 的 42 工具。通过新增工具生成六份 Loop，与此前实际导入并逐轨发声的六份 Loop 比对，除音符对象 ID 和 XML 空白外一致。部署后读取 Cubase 保存的工程并逐轨核验第 1 小节起的 244 个音符和 Part 长度。原宿主保存工程未改写。独立环境运行 87 项通过，73 项需要旧版 Piapro 本机样本的测试被跳过。操作步骤见 [Cubase MIDI Loop 工作流程](cubase-midi-loop-workflow.md)。

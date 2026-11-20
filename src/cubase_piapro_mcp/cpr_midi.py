@@ -14,7 +14,12 @@ from .storage import read_file
 
 
 TICKS_PER_QUARTER = 480
-NOTE_BLOCK = re.compile(rb"GLFX\x00\x01.{50}adcn\x00\x01\x00\x00\x00\x20", re.DOTALL)
+NOTE_BLOCK = re.compile(rb"\x90.{17}GLFX\x00\x01.{50}adcn\x00\x01\x00\x00\x00\x20", re.DOTALL)
+# Notes imported with a native MIDI Loop carry an extra voice attribute.
+LOOP_NOTE_BLOCK = re.compile(
+    rb"\x90.{11}\x00{5}\x06ECOV\x00\x01.{8}GLFX\x00\x01.{50}adcn\x00\x01\x00\x00\x00\x28",
+    re.DOTALL,
+)
 
 
 def _require(condition: bool) -> None:
@@ -80,12 +85,14 @@ def _tracks(data: bytes) -> list[dict]:
             # Cubase marks both notes and other MIDI messages with GLFX. Only
             # the supported adcn note block carries the matching note duration.
             notes = Counter()
-            blocks = list(NOTE_BLOCK.finditer(data, clip_name.end + 4, clip.end))
+            blocks = [
+                block for layout in (NOTE_BLOCK, LOOP_NOTE_BLOCK)
+                for block in layout.finditer(data, clip_name.end + 4, clip.end)
+            ]
             _require(len(blocks) == data.count(b"adcn\x00\x01", clip.start, clip.end))
             for block in blocks:
-                head = block.start() - 18
-                _require(head >= clip_name.end + 4 and block.end() + 12 <= clip.end)
-                status, position, channel, pitch, velocity = struct.unpack_from(">BdBBB", data, head)
+                _require(block.end() + 12 <= clip.end)
+                status, position, channel, pitch, velocity = struct.unpack_from(">BdBBB", data, block.start())
                 duration = struct.unpack_from(">d", data, block.end() + 4)[0]
                 _require(status == 0x90 and 0 <= channel < 16 and 0 <= pitch < 128 and 0 < velocity < 128)
                 _require(0 <= position < length and 0 < duration <= length)

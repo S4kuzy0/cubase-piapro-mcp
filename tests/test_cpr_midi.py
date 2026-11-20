@@ -11,11 +11,14 @@ def _chunk(tag, body):
     return tag + struct.pack(">Q", len(body)) + body
 
 
-def _saved_project(part_start, velocity, track_name=b"Lead", track_kind=b"MMidiTrackEvent"):
+def _saved_project(part_start, velocity, track_name=b"Lead", track_kind=b"MMidiTrackEvent", *, loop_note=False):
     name = b"\0\0\0\x08Lead\0\xef\xbb\xbf"
     track_label = struct.pack(">I", len(track_name) + 4) + track_name + b"\0\xef\xbb\xbf"
     native_note = struct.pack(">BdBBB", 0x90, 120.0, 1, 60, velocity) + bytes(6)
-    native_note += b"GLFX\0\1" + bytes(50) + b"adcn\0\1\0\0\0\x20" + struct.pack(">Id", 0, 60.0)
+    if loop_note:
+        native_note = native_note[:-1] + b"\x06ECOV\0\1" + bytes(8)
+    native_note += b"GLFX\0\1" + bytes(50)
+    native_note += b"adcn\0\1" + struct.pack(">IId", 40 if loop_note else 32, 0, 60.0)
     clip = _record(b"MMidiPart", 2, name + native_note)
     event = _record(b"MMidiPartEvent", 2, b"\0\0" + struct.pack(">ddd", part_start, 960.0, 0.0) + clip)
     track = _record(track_kind, 4, bytes(42) + track_label + event)
@@ -49,3 +52,8 @@ def test_saved_cpr_verification_checks_placement_and_note_data(tmp_path):
     assert result["tracks"][0]["name"] == "Lead"
     assert result["tracks"][0]["target_name"] == "Lead VST"
     assert result["tracks"][0]["kind"] == "instrument"
+
+    project.write_bytes(_saved_project(0, 91, b"Lead", b"MInstrumentTrackEvent", loop_note=True))
+    result = cpr_midi.verify(str(project), str(source), 0)
+    assert result["verified"] is True
+    assert result["tracks"][0]["note_count"] == 1

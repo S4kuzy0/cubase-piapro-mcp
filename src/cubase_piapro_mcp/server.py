@@ -11,7 +11,7 @@ from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict
 
 from . import __version__, projects, storage, live_midi, windows, cubase, project_templates, singers, routing, expressions, piapro_evec, expression_ranges, note_selection
-from . import audio_templates, cpr_midi, vst_catalog
+from . import audio_templates, cpr_midi, midiloop, vst_catalog
 
 mcp = MCPServer(
     "cubase-piapro",
@@ -543,8 +543,24 @@ def cubase_inspect_audio_template(path: str) -> dict:
 def cubase_verify_midi_import(
     path: str, midi_path: str, expected_start_tick: int = 0, track_map: dict[str, str] | None = None,
 ) -> dict:
-    """Compare SMF note tracks with single parts on MIDI or instrument tracks in a saved Cubase 14 RIF2 project. Optionally map exact source names to destination track names. Checks placement, timing, length, pitch, velocity and channel at 480 ticks per quarter. Reports part length separately. Read-only."""
+    """Compare SMF note tracks with single parts on MIDI or instrument tracks in a saved Cubase 14 RIF2 project, including notes from native MIDI Loops. Optionally map exact source names to destination names. Checks placement, timing, length, pitch, velocity and channel at 480 ticks per quarter. Reports part length separately. Read-only."""
     return cpr_midi.verify(path, midi_path, expected_start_tick, track_map)
+
+
+@mcp.tool(annotations=READ)
+def cubase_inspect_midi_loop(path: str) -> dict:
+    """Read an exported Cubase 14 sfizz-multi instrument MIDI Loop's hash, part, tempo and SFZ path. File-only."""
+    return midiloop.inspect(path)
+
+
+@mcp.tool(annotations=WRITE)
+def cubase_create_midi_loop(
+    template_path: str, expected_template_sha256: str, midi_path: str,
+    expected_midi_sha256: str, track_name: str, sfz_path: str, output_path: str,
+) -> dict:
+    """Create a new .midiloop from one named SMF note track, an existing SFZ, and a hash-checked native sfizz-multi loop. Keeps the template tempo and meter. Notes use whole ticks at 480 PPQ and the track ends on a quarter note. Copies note events only. Import into empty project space in Cubase to create the instrument track. No CPR writes, host actions, or playback verification."""
+    return midiloop.create(template_path, expected_template_sha256, midi_path,
+                           expected_midi_sha256, track_name, sfz_path, output_path)
 
 
 @mcp.tool(annotations=READ)
