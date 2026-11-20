@@ -247,3 +247,7 @@ Cubase LE 14 原生保存再重新打开八小节工程，宿主回报六条独�
 使用旧参考 MIDI 驱动原有和候选 Vital 预设，和估计的立体声分轨比对。调参使用前六小节，最后两小节提供参考、旧音色、新音色的等 RMS 试听。Lead 改叠音、宽度、起音和合唱；Pad 调整谐波分布与叠音。两份原生 Vital 文件均通过本机 1.6.4 VST3 状态重载和发声核验。参考是混音估计分轨，不能根据指标反推原作者的预设和效果路由。Wave 保存工程未改，本轮是针对该乐段的音色实验，通用转换器尚未集成。
 
 截至本日，s0hfia/synth-galaxy 提供用自己的 Vital 预设库匹配相近声音并输出预设的流程；其脚本需适配 Windows。gudgud96/syntheon 的 Vital 推理器能预测波表和包络。Akurganow/sound-to-patch 的 Rust CLI 支持音频分析、Vital 参数编辑及渲染。后续优先比较预设检索加真实乐器渲染的多候选拟合，保留音头、持续段和中侧声道信息。上述仓库本轮查阅源码，未直接安装，试听来自既有本地 Vital。
+
+## 2026-11-20 · Timbre Studio 拆分
+
+WAV 转可编辑 MIDI 和 Vital 音色的新开发已迁至独立私有仓库 [timbre-studio](https://github.com/S4kuzy0/timbre-studio)，首版提交 e22f401。源分离、引导 MIDI、立体声音色搜索、标准 MIDI 和试听独立运行。仅可选的 Cubase MIDI Loop 导出调用本仓库的 0.5.5 文件 API。本仓库 wav-rebuild 目录保留既有实现与历史。七项回归通过。独立程序以同一 Drop 核对两套六轨包，单混音 388 音、给定 MIDI 272 音。六轨均经离线 VST3 回放，三条旋律响应音高与时值修改。另用合成素材在未配置 Cubase 桥接、源分离及转谱模型时完成六分轨与 MIDI 的转换。新包尚未在 Cubase 内保存为 CPR。后续音色拟合开发及验收应在独立仓库进行。
