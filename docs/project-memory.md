@@ -261,3 +261,5 @@ MediaBay 修复后随 LE 16 启动，服务记录确认 LE 16 已连接。Piapro
 卸载 LE 14 后，通过 Cubase 16 安装器的注册表修复恢复了 CPR 打开命令。已用文件关联重新打开测试工程，MediaBay 再次登记了 LE 16 客户端。重新启动 Cubase 后，两个虚拟端口可独立完成 SysEx 回环，但宿主没有应答，MCP 返回 `NO_CUBASE_FEEDBACK`。在 LE 16 设置中的 MIDI Remote Scripts 重载脚本后，需再次验证宿主回传及后续启动的自动连接。
 
 后续冷启动对照中，Steinberg 运行日志记录 MIDI Remote 脚本包下载成功。旧格式测试工程、重建控制器映射、WinRT MIDI、重启 Steinberg 运行组件及仅含端口绑定和回显的诊断脚本均未恢复宿主回传。原驱动、映射和 MIDI 后端设置已恢复。Piapro 在重开工程后能导出乐谱，在测试副本内重新导入测试音符后，导出的非静音 WAV 和首次验收逐字节一致，测试编辑未写入 CPR。
+
+用户在 LE 16 中手动执行 Reload Scripts 后，MCP 0.5.6 在已打开的测试工程中重新收到宿主回传。播放和停止均验证了实际状态切换，最终停止且没有录音。此次未重启 Cubase，冷启动能否自动重连仍待验证。
