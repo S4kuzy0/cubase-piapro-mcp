@@ -328,7 +328,7 @@ def _executable():
     configured = os.environ.get("CUBASE_PIAPRO_CUBASE_EXE")
     candidates = [Path(configured)] if configured else list(
         (Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Steinberg").glob("Cubase */Cubase*.exe"))
-    matches = [path.resolve() for path in candidates if path.is_file() and re.fullmatch(r"Cubase\d*\.exe", path.name, re.I)]
+    matches = [path.resolve() for path in candidates if path.is_file() and windows.is_cubase_executable(path.name)]
     if len(matches) != 1:
         raise IntegrationError("CUBASE_EXECUTABLE_REQUIRED", "Set CUBASE_PIAPRO_CUBASE_EXE to the intended installed Cubase executable.")
     return matches[0]

@@ -51,3 +51,16 @@ def test_window_enumeration_does_not_mask_unrelated_errors(monkeypatch, child):
     monkeypatch.setattr(windows, "window_record", record)
     with pytest.raises(WindowError):
         windows.children(123) if child else windows.windows()
+
+@pytest.mark.parametrize("image, accepted", [
+    ("C:/Steinberg/Cubase14.exe", True),
+    ("C:/Steinberg/Cubase 16.exe", True),
+    ("C:/Steinberg/Cubase Helper.exe", False),
+])
+def test_host_window_discovery_checks_the_actual_executable(monkeypatch, image, accepted):
+    gui = SimpleNamespace(EnumWindows=lambda visit, value: visit(1, value))
+    api = SimpleNamespace(OpenProcess=lambda *args: SimpleNamespace(Close=lambda: None))
+    process = SimpleNamespace(GetModuleFileNameEx=lambda *args: image)
+    monkeypatch.setattr(windows, "api", lambda: (api, gui, process))
+    monkeypatch.setattr(windows, "window_record", lambda hwnd: {"handle": hwnd, "pid": 42})
+    assert [item["executable"] for item in windows.windows()] == ([image] if accepted else [])

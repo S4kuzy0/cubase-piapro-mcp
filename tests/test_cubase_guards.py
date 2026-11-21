@@ -56,3 +56,24 @@ def test_creation_does_not_close_an_existing_project_or_create_files(tmp_path, m
     with pytest.raises(IntegrationError, match="PROJECT_ALREADY_OPEN"):
         cubase.create_project("piapro-empty", str(target))
     assert not target.exists()
+
+@pytest.mark.parametrize("executable", ["Cubase14.exe", "Cubase 16.exe"])
+def test_explicit_host_executable_accepts_steinberg_names(tmp_path, monkeypatch, executable):
+    host = tmp_path / executable
+    host.touch()
+    monkeypatch.setenv("CUBASE_PIAPRO_CUBASE_EXE", str(host))
+    assert cubase._executable() == host.resolve()
+
+def test_vst3_catalog_uses_selected_host_profile(tmp_path, monkeypatch):
+    from cubase_piapro_mcp import vst_catalog
+
+    profile = tmp_path / "Steinberg" / "Cubase 16_64"
+    cache = profile / "Cubase LE VST3 Cache" / "vst3plugins.xml"
+    cache.parent.mkdir(parents=True)
+    cache.write_text("<plugins/>", encoding="utf-8")
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setenv("CUBASE_PIAPRO_CUBASE_PREFS", str(profile))
+    result = vst_catalog.list_instruments()
+    assert result["source"] == "Cubase LE 16 VST3 scan cache"
+    assert result["instruments"] == []
+    assert result["live_availability_verified"] is False

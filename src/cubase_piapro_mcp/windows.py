@@ -39,6 +39,10 @@ def window_record(hwnd):
     }
 
 
+def is_cubase_executable(name: str) -> bool:
+    return re.fullmatch(r"Cubase(?: ?\d+)?\.exe", name, re.I) is not None
+
+
 def windows():
     wa, wg, wp = api()
     records = []
@@ -61,7 +65,7 @@ def windows():
                     handle.Close()
             except Exception:
                 images[pid] = ""
-        if re.fullmatch(r"Cubase\d*\.exe", Path(images[pid]).name, re.I):
+        if is_cubase_executable(Path(images[pid]).name):
             record["executable"] = images[pid]
             records.append(record)
         return True

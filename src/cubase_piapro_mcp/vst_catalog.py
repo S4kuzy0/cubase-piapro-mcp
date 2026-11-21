@@ -1,4 +1,4 @@
-"""Inspect the local Cubase LE 14 VST3 scan cache without loading plugins."""
+"""Inspect the local Cubase LE VST3 scan cache without loading plugins."""
 
 import os
 import re
@@ -39,12 +39,19 @@ def _instruments(data: bytes) -> list[dict]:
 
 
 def list_instruments() -> dict:
-    profile = os.environ.get("APPDATA")
-    if not profile:
-        raise IntegrationError("CUBASE_PROFILE_NOT_FOUND", "The Windows roaming profile is unavailable.")
-    cache = Path(profile) / "Steinberg" / "Cubase 14_64" / "Cubase LE VST3 Cache" / "vst3plugins.xml"
+    configured = os.environ.get("CUBASE_PIAPRO_CUBASE_PREFS")
+    if configured:
+        preferences = Path(configured)
+    else:
+        profile = os.environ.get("APPDATA")
+        if not profile:
+            raise IntegrationError("CUBASE_PROFILE_NOT_FOUND", "The Windows roaming profile is unavailable.")
+        preferences = Path(profile) / "Steinberg" / "Cubase 14_64"
+    cache = preferences / "Cubase LE VST3 Cache" / "vst3plugins.xml"
     if not cache.is_file():
-        raise IntegrationError("VST3_CACHE_NOT_FOUND", "Open Cubase LE 14 to populate its local VST3 scan cache.")
+        raise IntegrationError("VST3_CACHE_NOT_FOUND", f"Open Cubase LE to populate the VST3 scan cache for {preferences.name}.")
     _, data, sha = read_file(cache)
-    return {"source": "Cubase LE 14 VST3 scan cache", "sha256": sha, "instruments": _instruments(data),
+    version = re.fullmatch(r"Cubase (\d+)_64", preferences.name, re.I)
+    source = f"Cubase LE {version[1]} VST3 scan cache" if version else "Cubase LE VST3 scan cache"
+    return {"source": source, "sha256": sha, "instruments": _instruments(data),
             "live_availability_verified": False}

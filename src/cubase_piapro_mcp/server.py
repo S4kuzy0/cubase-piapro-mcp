@@ -565,7 +565,7 @@ def cubase_create_midi_loop(
 
 @mcp.tool(annotations=READ)
 def cubase_list_vst3_instruments() -> dict:
-    """List instrument classes and class IDs from the local Cubase LE 14 VST3 scan cache. Scanned metadata does not establish current license, loaded state, or assignability."""
+    """List instrument classes and class IDs from the configured Cubase LE VST3 scan cache. Scanned metadata does not establish current license, loaded state, or assignability."""
     return vst_catalog.list_instruments()
 
 

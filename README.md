@@ -1,6 +1,6 @@
 # Cubase Piapro MCP
 
-本地运行、优先直接处理工程数据的 MCP。当前版本 0.5.5，共 42 个工具，适配 Windows、Cubase LE 14 和 Piapro Studio Standard。Codex 通过 stdio 启动服务。
+本地运行、优先直接处理工程数据的 MCP。当前版本 0.5.6，共 42 个工具。Windows 上仍支持既有的 Cubase LE 14 和 Piapro Studio Standard 流程，并识别 Cubase 16 的启动程序和窗口。Codex 通过 stdio 启动服务。并装多个 Cubase 版本时，用 `CUBASE_PIAPRO_CUBASE_EXE` 指定目标程序，并用 `CUBASE_PIAPRO_CUBASE_PREFS` 指定对应的 Cubase 偏好目录。既有的 Cubase 14 对话框适配仍以 14 为验证范围。
 
 ## 功能
 

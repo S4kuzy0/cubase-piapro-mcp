@@ -251,3 +251,9 @@ Cubase LE 14 原生保存再重新打开八小节工程，宿主回报六条独�
 ## 2026-11-20 · Timbre Studio 拆分
 
 WAV 转可编辑 MIDI 和 Vital 音色的新开发已迁至独立私有仓库 [timbre-studio](https://github.com/S4kuzy0/timbre-studio)，首版提交 e22f401。源分离、引导 MIDI、立体声音色搜索、标准 MIDI 和试听独立运行。仅可选的 Cubase MIDI Loop 导出调用本仓库的 0.5.5 文件 API。本仓库 wav-rebuild 目录保留既有实现与历史。七项回归通过。独立程序以同一 Drop 核对两套六轨包，单混音 388 音、给定 MIDI 272 音。六轨均经离线 VST3 回放，三条旋律响应音高与时值修改。另用合成素材在未配置 Cubase 桥接、源分离及转谱模型时完成六分轨与 MIDI 的转换。新包尚未在 Cubase 内保存为 CPR。后续音色拟合开发及验收应在独立仓库进行。
+
+## 2026-11-21 · Cubase LE 16 可执行文件和偏好
+
+0.5.6 在启动和窗口识别中同时接受 Steinberg 的 Cubase14.exe 与 Cubase 16.exe 命名。并装时通过 CUBASE_PIAPRO_CUBASE_EXE 指定目标宿主，另用 CUBASE_PIAPRO_CUBASE_PREFS 指定对应的偏好目录。已按本机实际 Codex 注册启动新 stdio 连接并验证 42 个工具、LE 16 进程识别以及从 LE 16 扫描缓存读出的 5 个 VST3 乐器。回归 93 通过、73 跳过。现有 Cubase 14 专用对话框和 CPR 编辑适配范围没有扩展。
+
+MediaBay 服务完成修复后随 LE 16 启动。当前测试工程还在 Set Project Folder 阶段，MIDI Remote 尚无工程回传。Piapro 发声与实际宿主验收需在测试工程打开后继续，暂不卸载 LE 14。
