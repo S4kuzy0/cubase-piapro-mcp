@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from construct import Container
 
-from cubase_piapro_mcp import evec_patch, expressions, piapro_evec, ppsf
-from cubase_piapro_mcp.errors import IntegrationError
+from piapro_mcp import evec_patch, expressions, piapro_evec, ppsf
+from cubase_mcp.errors import IntegrationError
 
 
 @pytest.fixture

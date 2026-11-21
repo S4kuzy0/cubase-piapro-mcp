@@ -6,8 +6,9 @@ import mido
 import pytest
 from lxml import etree as ET
 
-from cubase_piapro_mcp import projects, ppsf, vsqx, midi, storage
-from cubase_piapro_mcp.errors import IntegrationError
+from piapro_mcp import projects, ppsf, vsqx
+from cubase_mcp import midi, storage
+from cubase_mcp.errors import IntegrationError
 
 
 @pytest.fixture(autouse=True)
@@ -264,7 +265,7 @@ def test_vsqx_timing_edit_extends_part_and_orders_notes(score):
     not os.environ.get("CP_TEST_PPSF"), reason="Private local PPSF fixture required"
 )
 def test_native_conflicting_duration_is_rejected():
-    from cubase_piapro_mcp._vendor.libresvip_legacy import model
+    from piapro_mcp._vendor.libresvip_legacy import model
 
     data = Path(os.environ["CP_TEST_PPSF"]).read_bytes()
     project, chunks = ppsf.load(data)

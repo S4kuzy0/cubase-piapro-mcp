@@ -1,4 +1,4 @@
-from cubase_piapro_mcp import ppsf
+from piapro_mcp import ppsf
 
 
 def test_enabled_evec_contains_a_length_prefixed_voicebank_name():

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from cubase_piapro_mcp import expressions, ppsf
+from piapro_mcp import expressions, ppsf
 
 
 @pytest.mark.parametrize('mode', ['mild', 'strong'])

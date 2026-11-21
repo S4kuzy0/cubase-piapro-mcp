@@ -4,8 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from cubase_piapro_mcp import expression_ranges as ranges, expressions, storage
-from cubase_piapro_mcp.errors import IntegrationError
+from piapro_mcp import expression_ranges as ranges, expressions
+from cubase_mcp import storage
+from cubase_mcp.errors import IntegrationError
 
 
 @pytest.fixture

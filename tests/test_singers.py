@@ -4,8 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from cubase_piapro_mcp import ppsf, singers, storage
-from cubase_piapro_mcp.errors import IntegrationError
+from piapro_mcp import ppsf, singers
+from cubase_mcp import storage
+from cubase_mcp.errors import IntegrationError
 
 
 @pytest.fixture
@@ -102,7 +103,7 @@ def test_readback_rejects_an_unrelated_synth_setting_change(native):
 
 
 def test_live_change_rejects_stale_song_before_import(native, tmp_path, monkeypatch):
-    from cubase_piapro_mcp import windows
+    from piapro_mcp import windows
 
     singers.remember(native)
     target = singers.inspect_native(native)["singers"][0]
@@ -116,7 +117,7 @@ def test_live_change_rejects_stale_song_before_import(native, tmp_path, monkeypa
 
 
 def test_live_readback_failure_restores_the_actual_snapshot(native, tmp_path, monkeypatch):
-    from cubase_piapro_mcp import windows
+    from piapro_mcp import windows
 
     singers.remember(native)
     target = singers.inspect_native(native)["singers"][0]

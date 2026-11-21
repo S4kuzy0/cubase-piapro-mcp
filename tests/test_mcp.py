@@ -28,7 +28,7 @@ def test_real_stdio_discovery_edit_error_and_recovery(tmp_path, mode):
         )
         source = tmp_path / "input.vsqx"
         source.write_bytes(
-            (ROOT / "src/cubase_piapro_mcp/assets/blank.vsqx").read_bytes()
+            (ROOT / "src/piapro_mcp/assets/blank.vsqx").read_bytes()
         )
         async with Client(params, mode=mode) as client:
             tools = await client.list_tools()
@@ -38,21 +38,10 @@ def test_real_stdio_discovery_edit_error_and_recovery(tmp_path, mode):
                 "edit_notes",
                 "create_vsqx",
                 "piapro_export",
-                "cubase_control",
-                "cubase_create_project",
-                "cubase_inspect_audio_template",
-                "cubase_create_audio_project",
-                "create_midi",
-                "arrange_midi_notes",
-                "set_midi_track_patch",
-                "cubase_add_track",
-                "cubase_select_track",
                 "cubase_load_piapro",
                 "piapro_list_singers",
                 "set_ppsf_singer",
                 "piapro_set_singer",
-                "cubase_get_midi_routing",
-                "cubase_set_midi_routing",
                 "piapro_read_note_expression",
                 "edit_ppsf_note_expression",
                 "piapro_set_note_expression",
@@ -92,12 +81,8 @@ def test_real_stdio_discovery_edit_error_and_recovery(tmp_path, mode):
             )
             assert not (tmp_path / "bad.vsqx").exists()
             assert not (await client.call_tool("get_capabilities", {})).is_error
-            templates = unpack(await client.call_tool("cubase_list_templates", {}))
-            assert templates["templates"] == []
-            refused = await client.call_tool("cubase_get_midi_routing", {
-                "track_id": "not-a-real-host-id", "expected_revision": "stale"})
-            assert refused.is_error
-            assert "DIALOG_FALLBACK_REQUIRED" in str(refused)
+            assert "cubase_control" not in names
+            assert "create_midi" not in names
 
     asyncio.run(scenario())
 

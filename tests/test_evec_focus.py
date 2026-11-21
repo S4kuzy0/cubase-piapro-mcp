@@ -1,7 +1,7 @@
 import pytest
 
-from cubase_piapro_mcp import evec_focus
-from cubase_piapro_mcp.errors import IntegrationError
+from piapro_mcp import evec_focus
+from cubase_mcp.errors import IntegrationError
 
 
 class Bitmap:

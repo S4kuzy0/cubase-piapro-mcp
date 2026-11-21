@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from cubase_piapro_mcp import evec_work, expressions, ppsf
-from cubase_piapro_mcp.errors import IntegrationError
+from piapro_mcp import evec_work, expressions, ppsf
+from cubase_mcp.errors import IntegrationError
 
 
 @pytest.fixture

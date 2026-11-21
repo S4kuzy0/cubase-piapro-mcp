@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from cubase_piapro_mcp import expressions, piapro_evec, ppsf, singers
-from cubase_piapro_mcp.errors import IntegrationError
+from piapro_mcp import expressions, piapro_evec, ppsf, singers
+from cubase_mcp.errors import IntegrationError
 
 
 @pytest.fixture
