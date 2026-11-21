@@ -256,4 +256,6 @@ WAV 转可编辑 MIDI 和 Vital 音色的新开发已迁至独立私有仓库 [t
 
 0.5.6 在启动和窗口识别中同时接受 Steinberg 的 Cubase14.exe 与 Cubase 16.exe 命名。并装时通过 CUBASE_PIAPRO_CUBASE_EXE 指定目标宿主，另用 CUBASE_PIAPRO_CUBASE_PREFS 指定对应的偏好目录。已按本机实际 Codex 注册启动新 stdio 连接并验证 42 个工具、LE 16 进程识别以及从 LE 16 扫描缓存读出的 5 个 VST3 乐器。回归 93 通过、73 跳过。现有 Cubase 14 专用对话框和 CPR 编辑适配范围没有扩展。
 
-MediaBay 服务完成修复后随 LE 16 启动。当前测试工程还在 Set Project Folder 阶段，MIDI Remote 尚无工程回传。Piapro 发声与实际宿主验收需在测试工程打开后继续，暂不卸载 LE 14。
+MediaBay 修复后随 LE 16 启动，服务记录确认 LE 16 已连接。Piapro VST3 在测试工程中用已安装的初音声库导出 1.49 秒非静音 WAV。同一工程内核验了 MIDI Remote 的轨道清单、播放和停止回传。
+
+卸载 LE 14 后，通过 Cubase 16 安装器的注册表修复恢复了 CPR 打开命令。已用文件关联重新打开测试工程，MediaBay 再次登记了 LE 16 客户端。重新启动 Cubase 后，两个虚拟端口可独立完成 SysEx 回环，但宿主没有应答，MCP 返回 `NO_CUBASE_FEEDBACK`。在 LE 16 设置中的 MIDI Remote Scripts 重载脚本后，需再次验证宿主回传及后续启动的自动连接。
