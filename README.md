@@ -22,6 +22,6 @@ Piapro MCP 依赖 Cubase MCP 的 MIDI Remote、原生窗口接口、文件校验
 
 Piapro Studio NT 的 ZIP 工程格式尚未支持。当前一次只能使用一个 Piapro Studio 插件实例。Cubase 工程、走带和混音由 [Cubase MCP](https://github.com/S4kuzy0/cubase-mcp) 提供。
 
-原来调用 `cubase-piapro` 的集成可继续使用已安装的 0.5.6。合用源码保存在 [原开发分支](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/codex/midi-track-authoring)。新客户端可分别注册 `cubase` 和 `piapro`。
+原来调用 `cubase-piapro` 的集成可继续使用已安装的 0.5.6。合用源码保存在 [原开发分支](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/codex/midi-track-authoring)，原 [main 分支](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/main)上的安装文档、示例和 CI 仍按原分支维护。新客户端可分别注册 `cubase` 和 `piapro`。
 
 [项目记录](docs/project-memory.md)说明了来源和已验证的范围。
