@@ -4,7 +4,7 @@
 
 ## 安装与连接
 
-准备 Python 3.12 或更新版本，并取得同版本的 [Cubase MCP](https://github.com/S4kuzy0/cubase-mcp) 源码。将两个仓库放在相邻目录。下面的命令在 Piapro MCP 仓库根目录运行。
+准备 Python 3.12 或更新版本，并取得 [Cubase MCP 0.6.0](https://github.com/S4kuzy0/cubase-mcp) 的源码。将两个仓库放在相邻目录。下面的命令在 Piapro MCP 仓库根目录运行。
 
 ```powershell
 python -m venv .venv

@@ -226,7 +226,6 @@ def read_control_curve(
 ) -> dict:
     """Read one VSQX controller curve as part-relative tick/value points, with source SHA-256 and pagination."""
     from . import vsqx
-    from .errors import IntegrationError
 
     source, data, sha = storage.read_file(path)
     if source.suffix.lower() != ".vsqx" or offset < 0 or not 1 <= limit <= 2000:
@@ -256,7 +255,6 @@ def set_vsqx_singer(
 ) -> dict:
     """Set all singer events in one VSQX part to an existing voice-table entry. Does not install voicebanks or change the live editor."""
     from . import vsqx
-    from .errors import IntegrationError
 
     source, data, _ = projects.read_expected(path, expected_sha256)
     if source.suffix.lower() != ".vsqx" or Path(output_path).suffix.lower() != ".vsqx":

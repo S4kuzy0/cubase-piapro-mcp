@@ -11,6 +11,7 @@ from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from cubase_mcp import live_midi
 from cubase_mcp.errors import IntegrationError
 from cubase_mcp.windows import (
     api, window_record, is_cubase_executable, windows, children, dialogs,
@@ -136,9 +137,7 @@ def activate_editor(hwnd):
 def _send_file(operation, path, timeout, allow_replace=False):
     _, wg, _ = api()
     root = piapro_root()
-    from .live_midi import get_state
-
-    host = get_state()
+    host = live_midi.get_state()
     if host.get("connected") and (
         host["state"]["playing"] or host["state"]["recording"]
     ):
@@ -329,9 +328,7 @@ def import_file(path, expected_sha256, timeout=15, allow_empty=False):
         except IntegrationError as exc:
             if exc.code != "COMMAND_DISABLED" or not allow_empty:
                 raise
-            from .live_midi import get_state
-
-            host = get_state()
+            host = live_midi.get_state()
             menus = list_menus()
             exports = [
                 m
