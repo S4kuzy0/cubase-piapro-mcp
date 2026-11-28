@@ -4,11 +4,11 @@
 
 ## 安装与连接
 
-准备 Python 3.12 或更新版本，并取得 [Cubase MCP 0.6.0](https://github.com/S4kuzy0/cubase-mcp) 的源码。将两个仓库放在相邻目录。下面的命令在 Piapro MCP 仓库根目录运行。
+准备 Python 3.12 或更新版本。合并仓库根目录是 Piapro MCP，[Cubase MCP 0.7.0](cubase-mcp/README.md) 位于 `cubase-mcp/`。在仓库根目录运行以下命令，两个服务仍可单独注册。
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install ..\cubase-mcp .
+.\.venv\Scripts\python.exe -m pip install .\cubase-mcp .
 codex mcp add piapro -- (Resolve-Path .\.venv\Scripts\python.exe).Path -I -B -X utf8 -m piapro_mcp.server
 ```
 
@@ -20,7 +20,7 @@ Piapro MCP 依赖 Cubase MCP 的 MIDI Remote、原生窗口接口、文件校验
 - 用 `cubase_load_piapro` 检查或打开唯一的 Piapro 实例。轨道 ID 和版本从 Cubase MCP 的 `cubase_list_tracks` 获取。新增首个实例的选择器回退只适用于已验证的 Cubase 14 英文布局。
 - 用 `piapro_import`、`piapro_export` 读写当前编辑器。原生导入先保留恢复副本，再做回读校验。可导出 VSQX、PPSF 和所选 Piapro 音轨的 WAV。
 
-Piapro Studio NT 的 ZIP 工程格式尚未支持。当前一次只能使用一个 Piapro Studio 插件实例。Cubase 工程、走带和混音由 [Cubase MCP](https://github.com/S4kuzy0/cubase-mcp) 提供。
+Piapro Studio NT 的 ZIP 工程格式尚未支持。当前一次只能使用一个 Piapro Studio 插件实例。Cubase 工程、走带和混音由 [Cubase MCP](cubase-mcp/README.md) 提供。
 
 原来调用 `cubase-piapro` 的集成可继续使用已安装的 0.5.6。合用源码保存在 [原开发分支](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/codex/midi-track-authoring)，原 [main 分支](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/main)上的安装文档、示例和 CI 仍按原分支维护。新客户端可分别注册 `cubase` 和 `piapro`。
 

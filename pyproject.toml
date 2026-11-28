@@ -7,7 +7,7 @@ name = "piapro-mcp"
 version = "0.6.1"
 description = "Piapro Studio vocal score and editor tools"
 requires-python = ">=3.12"
-dependencies = ["cubase-mcp==0.6.0", "mcp==2.3.0", "lxml>=5.3,<7", "construct==2.10.70", "construct-typing==0.8.1"]
+dependencies = ["cubase-mcp==0.7.0", "mcp==2.3.0", "lxml>=5.3,<7", "construct==2.10.70", "construct-typing==0.8.1"]
 
 [project.scripts]
 piapro-mcp = "piapro_mcp.server:main"
