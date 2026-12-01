@@ -4,18 +4,18 @@
 
 ## 安装与连接
 
-在仓库根目录用 Python 3.12 或更新版本创建环境。安装服务需要本机已有 Cubase。创建文件和读取标准 MIDI 时，Cubase 可以关闭。
+以下 PowerShell 命令均从合并仓库 `cubase-piapro-mcp` 的根目录运行。用 Python 3.12 或更新版本创建环境，安装 `cubase-mcp` 子目录中的包。安装服务需要本机已有 Cubase。创建文件和读取标准 MIDI 时，Cubase 可以关闭。
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\python.exe -m pip install .\cubase-mcp
 codex mcp add cubase -- (Resolve-Path .\.venv\Scripts\python.exe).Path -I -B -X utf8 -m cubase_mcp.server
 ```
 
 已有相同 MIDI Remote 驱动及端口的安装可直接沿用。首次配置时，在 loopMIDI 创建 `CP MCP To Cubase` 和 `CP MCP From Cubase`，运行下列脚本，然后在 Cubase 中执行 **Reload Scripts**。两个端口专用于控制，项目乐器轨应使用自己的 MIDI 输入。
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\install_midi_driver.py
+.\.venv\Scripts\python.exe .\cubase-mcp\scripts\install_midi_driver.py
 ```
 
 新开 Codex 聊天后先调用 `daw_get_status`。有多个 Cubase 版本或需指定 VST3 缓存时，可在注册项设置 `CUBASE_PIAPRO_CUBASE_EXE` 和 `CUBASE_PIAPRO_CUBASE_PREFS`。已有工作流可继续用 `CUBASE_PIAPRO_STATE_DIR` 共享模板登记、备份和跨进程锁。
