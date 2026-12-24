@@ -29,3 +29,7 @@ Piapro Studio NT 的 ZIP 工程格式尚未支持。当前一次只能使用一�
 ## Cubase MCP
 
 - [Cubase MCP](cubase-mcp/README.md)
+
+## 许可
+
+本项目的原创代码采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 许可。第三方组件沿用各自的许可，详见[第三方声明](THIRD_PARTY_NOTICES.md)。
