@@ -1,35 +1,57 @@
-# Piapro MCP
+# Cubase MCP 与 Piapro MCP
 
-通过 MCP 编辑 Piapro Studio 的 VSQX 和旧版二进制 PPSF，在 Windows 上使用已打开的 Piapro 编辑器导入、导出和验证歌声工程。
+这个仓库提供两个可以分别注册的本地 MCP 服务。**Cubase** 负责工程、MIDI 和混音，**Piapro** 负责歌声乐谱和 Piapro Studio 编辑器。要把一条人声放进 Cubase 工程，可以在同一个 Python 环境里同时使用两者。
+
+| 要完成的工作 | 注册的服务 | 代码与版本 |
+| --- | --- | --- |
+| 读写标准 MIDI、检查 CPR、控制走带和混音、导出工程混音 | `cubase` | [Cubase MCP 0.7.0](cubase-mcp/README.md) |
+| 编辑 VSQX 或旧版二进制 PPSF、检查歌手和音符表情 | `piapro` | [Piapro MCP 0.6.1](src/piapro_mcp/server.py) |
+| 从 Cubase 轨道打开 Piapro 实例，导入乐谱并导出人声 | 两者 | [Cubase 轨道接口](cubase-mcp/src/cubase_mcp/server.py) · [Piapro 宿主接口](src/piapro_mcp/host.py) |
 
 ## 安装与连接
 
-准备 Python 3.12 或更新版本。合并仓库根目录是 Piapro MCP，[Cubase MCP 0.7.0](cubase-mcp/README.md) 位于 `cubase-mcp/`。在仓库根目录运行以下命令，两个服务仍可单独注册。
+使用 Python 3.12 或更新版本。以下 PowerShell 命令针对 `codex/piapro-split` 分支。已经检出该分支时，从仓库根目录的 `python -m venv` 开始。
 
 ```powershell
+git clone --branch codex/piapro-split https://github.com/S4kuzy0/cubase-piapro-mcp.git
+Set-Location cubase-piapro-mcp
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .\cubase-mcp .
-codex mcp add piapro -- (Resolve-Path .\.venv\Scripts\python.exe).Path -I -B -X utf8 -m piapro_mcp.server
+$python = (Resolve-Path .\.venv\Scripts\python.exe).Path
+& $python -m pip install .\cubase-mcp .
 ```
 
-Piapro MCP 依赖 Cubase MCP 的 MIDI Remote、原生窗口接口、文件校验和锁。运行 Piapro MCP 时只需要安装这个 Python 依赖。连接现场 Cubase 时沿用同一份驱动和两个 loopMIDI 端口。两套服务可以设置相同的 `CUBASE_PIAPRO_STATE_DIR`，沿用已有恢复记录和现场操作锁。
+根目录的 [Piapro 包](pyproject.toml) 依赖 [Cubase 包](cubase-mcp/pyproject.toml) 的文件校验、锁和宿主接口，所以只用 Piapro 时也要安装这两个包。只用 Cubase 时，最后一行改为 `& $python -m pip install .\cubase-mcp`。
 
-## 工具范围
+在同一个 PowerShell 窗口，按需执行以下一行或两行。其他 MCP 客户端可用相同的 Python 绝对路径和模块参数启动 stdio 服务。
 
-- 用 `inspect_project` 核验源文件和音符 ID，再编辑 VSQX 或旧版 PPSF。可编辑歌手表、VSQX 控制曲线、PPSF 音符表情与已验证的初音 EVEC 数据。
-- 用 `cubase_load_piapro` 检查或打开唯一的 Piapro 实例。轨道 ID 和版本从 Cubase MCP 的 `cubase_list_tracks` 获取。新增首个实例的选择器回退只适用于已验证的 Cubase 14 英文布局。
-- 用 `piapro_import`、`piapro_export` 读写当前编辑器。原生导入先保留恢复副本，再做回读校验。可导出 VSQX、PPSF 和所选 Piapro 音轨的 WAV。
+```powershell
+codex mcp add piapro -- $python -I -B -X utf8 -m piapro_mcp.server
+codex mcp add cubase -- $python -I -B -X utf8 -m cubase_mcp.server
+```
 
-Piapro Studio NT 的 ZIP 工程格式尚未支持。当前一次只能使用一个 Piapro Studio 插件实例。Cubase 工程、走带和混音由 [Cubase MCP](cubase-mcp/README.md) 提供。
+重新连接客户端，分别调用已注册服务的 `get_capabilities`。Piapro 应列出 `vsqx3`、`vsqx4` 和旧版 PPSF，Cubase 应列出 `standard-midi`。这一步可以在打开工程前完成。
 
-原来调用 `cubase-piapro` 的集成可继续使用已安装的 0.5.6。合用源码保存在 [原开发分支](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/codex/midi-track-authoring)，原 [main 分支](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/main)上的安装文档、示例和 CI 仍按原分支维护。新客户端可分别注册 `cubase` 和 `piapro`。
+## 先检查一份乐谱
 
-[项目记录](docs/project-memory.md)说明了来源和已验证的范围。
+把本机乐谱的完整路径交给 Piapro 服务，例如在客户端提出以下请求。
 
-## Cubase MCP
+> 用 piapro 的 inspect_project 读取我指定的 VSQX，打开 include_notes，取前 10 个音符。列出音符 ID 和源文件 SHA-256，保留原件。
 
-- [Cubase MCP](cubase-mcp/README.md)
+- **改音符或移调**时，把刚读到的哈希作为 `expected_sha256`，用 `edit_notes` 或 `transpose_notes` 写到新路径。重新读取输出文件后再继续编辑。音符 ID 对应当次读取的文件版本。
+- **调整歌声**时，VSQX 可用 `set_vsqx_singer` 和 `set_control_curve`。旧版 PPSF 可用 `piapro_list_singers` 和 `piapro_read_note_expression` 检查歌手、颤音和 EVEC，再按需修改。EVEC 仅覆盖已验证的初音数据。
+- **确认格式**时，请区分旧版二进制 PPSF 和 Piapro Studio NT 的 ZIP 工程。后者暂不支持。
+
+## 在 Windows 上连接两个编辑器
+
+1. 准备本机 Cubase、Piapro Studio 和所需声库。按 [Cubase 连接说明](cubase-mcp/README.md) 安装 MIDI Remote 驱动，创建 `CP MCP To Cubase` 和 `CP MCP From Cubase` 两个 loopMIDI 端口。两项服务共用这套配置。自定义 `CUBASE_PIAPRO_STATE_DIR` 时请为两者指定同一目录，以便共用恢复记录和操作锁。
+2. 在 Cubase 服务调用 `daw_get_status` 检查回传，再调用 `cubase_list_tracks`。在 Piapro 服务用最新轨道清单的 `revision` 调用 `cubase_load_piapro`。同一台电脑一次只使用一个 Piapro 插件实例，其他宿主中的实例也计入。首次新增实例的选择器回退需要显式允许，只在英文 Cubase 14 布局验证过。
+3. 停止走带后用 `piapro_import` 导入已检查的乐谱，工具会保留恢复副本并回读核验。编辑器内更换歌手或调整表情时，分别使用 Piapro 歌手或表情查询返回的版本号。Cubase 的轨道版本号不能代用。
+4. 用 `piapro_export` 导出到新路径。VSQX 和 PPSF 保存乐谱，WAV 导出 Piapro 内当前选中的音轨。要导出整个工程的混音，使用 Cubase 服务的 `cubase_export_project_wav`。修改后另行保存 Cubase 工程。
+
+## 从旧版本迁移
+
+原 `cubase-piapro` 客户端可继续使用已安装的 0.5.6。新客户端按上面的模块名分别注册。旧版合用源码保留在 [codex/midi-track-authoring](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/codex/midi-track-authoring)，[main](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/main) 上的示例、安装文档和 CI 对应原分支。拆分过程与实机验证范围见[项目记录](docs/project-memory.md)。
 
 ## 许可
 
-本项目的原创代码采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 许可。第三方组件沿用各自的许可，详见[第三方声明](THIRD_PARTY_NOTICES.md)。
+原创代码采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。Piapro 使用 LibreSVIP 的二进制模型和 UtaFormatix 的 VSQX 模板，Cubase 使用 CubaseTools 的解析组件。各自的来源和许可见 [Piapro 第三方声明](THIRD_PARTY_NOTICES.md)与 [Cubase 第三方声明](cubase-mcp/THIRD_PARTY_NOTICES.md)。仓库不附宿主软件、商业插件或声库。
