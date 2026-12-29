@@ -1,3 +1,2 @@
 * text=auto eol=lf
-src/cubase_piapro_mcp/_vendor/** -text -whitespace
-src/cubase_piapro_mcp/assets/blank.vsqx -text -whitespace
+src/cubase_mcp/_vendor/** -text -whitespace

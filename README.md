@@ -48,6 +48,25 @@ codex mcp add cubase -- $python -I -B -X utf8 -m cubase_mcp.server
 3. 停止走带后用 `piapro_import` 导入已检查的乐谱，工具会保留恢复副本并回读核验。编辑器内更换歌手或调整表情时，分别使用 Piapro 歌手或表情查询返回的版本号。Cubase 的轨道版本号不能代用。
 4. 用 `piapro_export` 导出到新路径。VSQX 和 PPSF 保存乐谱，WAV 导出 Piapro 内当前选中的音轨。要导出整个工程的混音，使用 Cubase 服务的 `cubase_export_project_wav`。修改后另行保存 Cubase 工程。
 
+## 在源码里找到对应服务
+
+两个包都有 `run_server.py` 和 `tests/`。根目录的启动器只加载 Piapro。排查 Cubase 工程或走带问题时，请从子目录的入口开始。
+
+| 服务 | 启动器与包清单 | 实现与测试 |
+| --- | --- | --- |
+| Piapro | [run_server.py](run_server.py) · [pyproject.toml](pyproject.toml) | [乐谱和编辑器](src/piapro_mcp/) · [测试](tests/) · [拆分与验证记录](docs/project-memory.md) |
+| Cubase | [run_server.py](cubase-mcp/run_server.py) · [pyproject.toml](cubase-mcp/pyproject.toml) | [工程与宿主](cubase-mcp/src/cubase_mcp/) · [测试](cubase-mcp/tests/) · [驱动和模板脚本](cubase-mcp/scripts/) |
+
+要分别验证两套工具，先按上文安装两个本地包。在仓库根目录用同一个虚拟环境安装[测试依赖](requirements.lock)，再分别执行以下命令。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock
+.\.venv\Scripts\python.exe -m pytest -q tests
+.\.venv\Scripts\python.exe -m pytest -q cubase-mcp/tests
+```
+
+Piapro 的[通信测试](tests/test_mcp.py)用项目内的空白乐谱检查 stdio 调用。部分歌声测试需要自备本机 PPSF 样本，缺少对应样本时会跳过。Cubase 的[驱动测试](cubase-mcp/tests/test_driver_contract.py)需要 Node.js。自动测试不覆盖所有实机组合。
+
 ## 从旧版本迁移
 
 原 `cubase-piapro` 客户端可继续使用已安装的 0.5.6。新客户端按上面的模块名分别注册。旧版合用源码保留在 [codex/midi-track-authoring](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/codex/midi-track-authoring)，[main](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/main) 上的示例、安装文档和 CI 对应原分支。拆分过程与实机验证范围见[项目记录](docs/project-memory.md)。

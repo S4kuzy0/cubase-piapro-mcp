@@ -1,10 +1,10 @@
 # Cubase MCP
 
-在 Windows 上通过 MCP 控制 Cubase，并离线检查、创建和校验 Cubase 工程素材。Piapro 乐谱与歌声编辑由 [Piapro MCP](https://github.com/S4kuzy0/cubase-piapro-mcp) 提供。
+在 Windows 上通过 MCP 控制 Cubase，并离线检查、创建和校验 Cubase 工程素材。Piapro 乐谱与歌声编辑由[仓库根目录的 Piapro 服务](../README.md)提供。
 
 ## 安装与连接
 
-以下 PowerShell 命令均从合并仓库 `cubase-piapro-mcp` 的根目录运行。用 Python 3.12 或更新版本创建环境，安装 `cubase-mcp` 子目录中的包。安装服务需要本机已有 Cubase。创建文件和读取标准 MIDI 时，Cubase 可以关闭。
+以下 PowerShell 命令均从合并仓库 `cubase-piapro-mcp` 的根目录运行。用 Python 3.12 或更新版本创建环境，安装 `cubase-mcp` 子目录中的包。读取和创建标准 MIDI 文件时，Cubase 可以关闭。使用走带、混音和原生工程操作时，需要本机安装并运行 Cubase。
 
 ```powershell
 python -m venv .venv
@@ -19,6 +19,13 @@ codex mcp add cubase -- (Resolve-Path .\.venv\Scripts\python.exe).Path -I -B -X 
 ```
 
 新开 Codex 聊天后先调用 `daw_get_status`。有多个 Cubase 版本或需指定 VST3 缓存时，可在注册项设置 `CUBASE_PIAPRO_CUBASE_EXE` 和 `CUBASE_PIAPRO_CUBASE_PREFS`。已有工作流可继续用 `CUBASE_PIAPRO_STATE_DIR` 共享模板登记、备份和跨进程锁。
+
+### 区分两个安装脚本
+
+- [install_midi_driver.py](scripts/install_midi_driver.py)把[控制驱动](src/cubase_mcp/assets/LocalStudio_CubasePiaproMCP.js)安装到当前用户的 Cubase MIDI Remote 目录。连接后用 `cubase_list_tracks` 核对返回的实时轨道 ID。
+- [install_project_template.py](scripts/install_project_template.py)用于登记本机 CPR 模板。只有需要按模板创建工程时才用它。登记前在 Cubase 内确认模板没有外部音视频引用，准备好文件 SHA-256 与新的模板 ID。
+
+[本包启动器](run_server.py)加载 [Cubase 工具](src/cubase_mcp/server.py)。要一起检查两个服务，可从[仓库根目录运行两套测试](../README.md#在源码里找到对应服务)。
 
 ## 工具范围
 
