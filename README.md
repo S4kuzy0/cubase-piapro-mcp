@@ -1,5 +1,7 @@
 # Cubase MCP 与 Piapro MCP
 
+**简体中文** · [English](README.en.md)
+
 这个仓库提供两个可以分别注册的本地 MCP 服务。**Cubase** 负责工程、MIDI 和混音，**Piapro** 负责歌声乐谱和 Piapro Studio 编辑器。要把一条人声放进 Cubase 工程，可以在同一个 Python 环境里同时使用两者。
 
 | 要完成的工作 | 注册的服务 | 代码与版本 |
