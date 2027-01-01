@@ -134,16 +134,25 @@ def activate_editor(hwnd):
     return notify_activation(hwnd)
 
 
-def _send_file(operation, path, timeout, allow_replace=False):
-    _, wg, _ = api()
-    root = piapro_root()
+def _require_stopped_transport():
+    """Silence or missing host feedback is not proof of an idle transport."""
     host = live_midi.get_state()
-    if host.get("connected") and (
-        host["state"]["playing"] or host["state"]["recording"]
-    ):
+    state = host.get("state") if isinstance(host, dict) and host.get("connected") is True else None
+    values = [state.get(name) for name in ("playing", "recording")] if isinstance(state, dict) else []
+    if len(values) != 2 or any(type(value) not in (int, float, bool) or value not in (0, 1) for value in values):
+        raise IntegrationError(
+            "TRANSPORT_UNVERIFIED", "Confirm both stopped transport values through the Cubase MIDI Remote feedback before a Piapro file operation."
+        )
+    if any(values):
         raise IntegrationError(
             "TRANSPORT_RUNNING", "Stop Cubase before a Piapro file operation."
         )
+
+
+def _send_file(operation, path, timeout, allow_replace=False):
+    _, wg, _ = api()
+    root = piapro_root()
+    _require_stopped_transport()
     existing = dialogs(root["pid"])
     if existing:
         raise IntegrationError(
@@ -153,6 +162,9 @@ def _send_file(operation, path, timeout, allow_replace=False):
     menu = choose_command(operation)
     # Piapro ignores menu commands while its editor is inactive.
     focus_method = activate_editor(root["handle"])
+    # Menu inspection and editor activation take time; fail closed again
+    # immediately before dispatch if transport feedback changed or went away.
+    _require_stopped_transport()
     wg.PostMessage(menu["window"], 0x111, menu["command"], 0)
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
