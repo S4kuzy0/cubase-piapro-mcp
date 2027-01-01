@@ -12,17 +12,17 @@ This repository contains two local MCP services that you can register separately
 
 ## Install and connect
 
-Use Python 3.12 or later. These PowerShell commands target the `codex/piapro-split` branch. If you already have it checked out, start at `python -m venv` in the repository root.
+Use Windows x64 Python 3.12 for the standard binary-dependency setup. The locked [python-rtmidi 1.5.8 distributions](https://pypi.org/project/python-rtmidi/1.5.8/#files) include a CPython 3.12 Windows x64 wheel but no CPython 3.13/3.14 Windows x64 wheel (checked 2027-01-02). Newer Python versions may require a separately built native wheel or compiler; no-dependency package smoke does not validate that route. Both packages still declare Python >=3.12. These PowerShell commands target the `codex/piapro-split` branch and explicitly require a binary wheel for python-rtmidi to avoid accidental source compilation. If you already have it checked out, start at `py -3.12 -m venv` in the repository root.
 
 ```powershell
 git clone --branch codex/piapro-split https://github.com/S4kuzy0/cubase-piapro-mcp.git
 Set-Location cubase-piapro-mcp
-python -m venv .venv
+py -3.12 -m venv .venv
 $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $python -m pip install .\cubase-mcp .
+& $python -m pip install --only-binary=python-rtmidi .\cubase-mcp .
 ```
 
-The [Piapro package](pyproject.toml) at the repository root uses the [Cubase package](cubase-mcp/pyproject.toml) for file verification, locks, and host integration. Install both packages even if you only register Piapro. For Cubase alone, replace the last line with `& $python -m pip install .\cubase-mcp`.
+The [Piapro package](pyproject.toml) at the repository root uses the [Cubase package](cubase-mcp/pyproject.toml) for file verification, locks, and host integration. Install both packages even if you only register Piapro. For Cubase alone, replace the last line with `& $python -m pip install --only-binary=python-rtmidi .\cubase-mcp`.
 
 In the same PowerShell window, run one or both of the commands below. Other MCP clients can start each stdio service with the same absolute Python path and module arguments.
 
@@ -62,7 +62,7 @@ Both packages have a `run_server.py` and a `tests/` directory. The launcher at t
 To check both services, install both local packages as described above. From the repository root, use the same virtual environment to install the [test dependencies](requirements.lock) and run each suite separately.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.lock
+.\.venv\Scripts\python.exe -m pip install --only-binary=python-rtmidi -r requirements.lock
 .\.venv\Scripts\python.exe -m pytest -q tests
 .\.venv\Scripts\python.exe -m pytest -q cubase-mcp/tests
 ```

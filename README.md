@@ -12,17 +12,17 @@
 
 ## 安装与连接
 
-使用 Python 3.12 或更新版本。以下 PowerShell 命令针对 `codex/piapro-split` 分支。已经检出该分支时，从仓库根目录的 `python -m venv` 开始。
+标准 Windows x64 二进制依赖安装建议使用 Python 3.12。根据 [python-rtmidi 1.5.8 官方 PyPI 文件](https://pypi.org/project/python-rtmidi/1.5.8/#files)（2027-01-02 核对），有 CPython 3.12 Windows x64 wheel，但没有 CPython 3.13/3.14 Windows x64 wheel。新版本 Python 可能需要另行编译或预先构建原生 wheel；纯 Python 无依赖安装测试不能证明该原生安装已通过。包仍声明 Python >=3.12。下面命令要求 python-rtmidi 使用二进制 wheel，避免静默转入源码编译。 以下命令从 `codex/piapro-split` 仓库根目录运行。
 
 ```powershell
 git clone --branch codex/piapro-split https://github.com/S4kuzy0/cubase-piapro-mcp.git
 Set-Location cubase-piapro-mcp
-python -m venv .venv
+py -3.12 -m venv .venv
 $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $python -m pip install .\cubase-mcp .
+& $python -m pip install --only-binary=python-rtmidi .\cubase-mcp .
 ```
 
-根目录的 [Piapro 包](pyproject.toml) 依赖 [Cubase 包](cubase-mcp/pyproject.toml) 的文件校验、锁和宿主接口，所以只用 Piapro 时也要安装这两个包。只用 Cubase 时，最后一行改为 `& $python -m pip install .\cubase-mcp`。
+根目录的 [Piapro 包](pyproject.toml) 依赖 [Cubase 包](cubase-mcp/pyproject.toml) 的文件校验、锁和宿主接口，所以只用 Piapro 时也要安装这两个包。只用 Cubase 时，最后一行改为 `& $python -m pip install --only-binary=python-rtmidi .\cubase-mcp`。
 
 在同一个 PowerShell 窗口，按需执行以下一行或两行。其他 MCP 客户端可用相同的 Python 绝对路径和模块参数启动 stdio 服务。
 
@@ -62,7 +62,7 @@ codex mcp add cubase -- $python -I -B -X utf8 -m cubase_mcp.server
 要分别验证两套工具，先按上文安装两个本地包。在仓库根目录用同一个虚拟环境安装[测试依赖](requirements.lock)，再分别执行以下命令。
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.lock
+.\.venv\Scripts\python.exe -m pip install --only-binary=python-rtmidi -r requirements.lock
 .\.venv\Scripts\python.exe -m pytest -q tests
 .\.venv\Scripts\python.exe -m pytest -q cubase-mcp/tests
 ```

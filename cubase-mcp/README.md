@@ -4,11 +4,11 @@
 
 ## 安装与连接
 
-以下 PowerShell 命令均从合并仓库 `cubase-piapro-mcp` 的根目录运行。用 Python 3.12 或更新版本创建环境，安装 `cubase-mcp` 子目录中的包。读取和创建标准 MIDI 文件时，Cubase 可以关闭。使用走带、混音和原生工程操作时，需要本机安装并运行 Cubase。
+标准 Windows x64 二进制依赖安装建议使用 Python 3.12。根据 [python-rtmidi 1.5.8 官方 PyPI 文件](https://pypi.org/project/python-rtmidi/1.5.8/#files)（2027-01-02 核对），有 CPython 3.12 Windows x64 wheel，但没有 CPython 3.13/3.14 Windows x64 wheel。新版本 Python 可能需要另行编译或预先构建原生 wheel；纯 Python 无依赖安装测试不能证明该原生安装已通过。包仍声明 Python >=3.12。下面命令要求 python-rtmidi 使用二进制 wheel，避免静默转入源码编译。 以下命令从合并仓库 `cubase-piapro-mcp` 根目录运行。 读取和创建标准 MIDI 文件时，Cubase 可以关闭。使用走带、混音和原生工程操作时，需要本机安装并运行 Cubase。
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .\cubase-mcp
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --only-binary=python-rtmidi .\cubase-mcp
 codex mcp add cubase -- (Resolve-Path .\.venv\Scripts\python.exe).Path -I -B -X utf8 -m cubase_mcp.server
 ```
 
