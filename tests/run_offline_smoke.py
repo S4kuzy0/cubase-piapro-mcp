@@ -26,7 +26,11 @@ def main():
     suite = unittest.defaultTestLoader.discover(
         str(root / "tests"), pattern="test_transport_evidence.py"
     )
-    if suite.countTestCases() < 4:
+    packaging = unittest.defaultTestLoader.discover(
+        str(root / "tests"), pattern="test_packaging_contract.py"
+    )
+    suite = unittest.TestSuite([suite, packaging])
+    if suite.countTestCases() < 6:
         raise RuntimeError("Expected smoke tests were not discovered")
     print("OFFLINE_SMOKE: source checkout + explicit dependency shims; no real adapter I/O", flush=True)
     result = unittest.TextTestRunner(verbosity=2).run(suite)

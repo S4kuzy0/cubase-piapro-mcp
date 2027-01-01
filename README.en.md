@@ -82,3 +82,16 @@ Original code is licensed under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Piapro u
 Run `python -B tests/run_offline_smoke.py` from the checkout (or use its absolute path from another working directory). Python 3.12+ only; no dependency installation, DAW, live MIDI, music/media or user-library access. The suite uses the bundled Cubase source snapshot and checks mocked dispatch boundaries; unknown/disconnected transport is rejected, including a state change immediately before dispatch.
 
 The smoke uses explicit process-local MCP exception and empty MIDI shims; it is not a server/runtime or real DAW compatibility test. The single `.github/workflows/offline-smoke.yml` workflow runs the same command on Linux and Windows with read-only repository permissions. A nonzero status (including failed discovery or incorrect source imports) fails CI. The full project test suite still requires the dependencies specified in `pyproject.toml` and appropriate hardware/manual setup; this gate is deliberately separate and makes no live-operation claims.
+
+The offline smoke also validates direct runtime imports against declared package dependencies, not just
+the development lock file. A wheel produced and installed with `--no-deps` is only a package integrity
+check; the real MCP launch and desktop tools require their declared runtime dependencies.
+
+For an already-built local wheel, run the reusable artifact check:
+
+    python -B tests/check_wheel_install.py path/to/piapro_mcp.whl --cubase-wheel path/to/cubase_mcp.whl
+
+Use the declared Python 3.12+ and an existing pip. The verifier checks ZIP/RECORD integrity and
+the dependency metadata, installs only the supplied wheel pair into a fresh temporary target with
+`--no-deps --no-index`, then validates the installed source and pure-function/console-entrypoint
+metadata. The actual MCP server, DAW, device and audio operations remain untested here.
