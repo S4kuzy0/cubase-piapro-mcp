@@ -76,3 +76,9 @@ Existing `cubase-piapro` clients can keep using an installed copy of 0.5.6. New 
 ## License
 
 Original code is licensed under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Piapro uses LibreSVIP's binary model and UtaFormatix's VSQX template. Cubase uses parser components from CubaseTools. See the [Piapro notices](THIRD_PARTY_NOTICES.md) and [Cubase notices](cubase-mcp/THIRD_PARTY_NOTICES.md) for sources and licenses. The repository does not include host software, commercial plug-ins, or voicebanks.
+
+## Offline maintenance smoke gate
+
+Run `python -B tests/run_offline_smoke.py` from the checkout (or use its absolute path from another working directory). Python 3.12+ only; no dependency installation, DAW, live MIDI, music/media or user-library access. The suite uses the bundled Cubase source snapshot and checks mocked dispatch boundaries; unknown/disconnected transport is rejected, including a state change immediately before dispatch.
+
+The smoke uses explicit process-local MCP exception and empty MIDI shims; it is not a server/runtime or real DAW compatibility test. The single `.github/workflows/offline-smoke.yml` workflow runs the same command on Linux and Windows with read-only repository permissions. A nonzero status (including failed discovery or incorrect source imports) fails CI. The full project test suite still requires the dependencies specified in `pyproject.toml` and appropriate hardware/manual setup; this gate is deliberately separate and makes no live-operation claims.
